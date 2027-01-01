@@ -6,10 +6,11 @@
 //! A tile's controls are buttons, one click each: Edit, the spoiler toggle,
 //! the cover, Remove. Only a tile too narrow for them folds them into one
 //! menu, and a video with a cover has a menu for changing or clearing it.
+//! The rest of a tile is its handle for dragging (`reorder.rs`).
 #![deny(clippy::indexing_slicing)]
 
+use super::file_reorder::{TrayDrag, reorderable};
 use super::layout::{MESSAGE_GAP, MOSAIC_WIDTH, TrayLayout, message_tiles};
-use super::reorder::{BoxList, TrayDrag, reorderable};
 use crate::ui::app::OxiApp;
 use crate::ui::composer_sends::TrayItem;
 use crate::ui::scroll_bar::ScrollBarred as _;
@@ -92,7 +93,6 @@ impl OxiApp {
             return None;
         }
         let max_width = layout.max_width();
-        let alone = layout.media.iter().map(Vec::len).sum::<usize>() < 2;
         // Messages that do not fit beside each other wrap: the box scrolls
         // down, never sideways.
         let mut strip = div()
@@ -116,8 +116,7 @@ impl OxiApp {
                 .h(px(height as f32));
             for (tile, index) in tiles.iter().zip(message) {
                 let corners = TileCorners::of(tile, (width, height));
-                block =
-                    block.child(self.send_card_tile(*index, tile, corners, alone, can_preview, cx));
+                block = block.child(self.send_card_tile(*index, tile, corners, can_preview, cx));
             }
             let first = message.first().copied().unwrap_or_default();
             // An album taller than its room scrolls (`narrowest_album`). The
@@ -169,7 +168,6 @@ impl OxiApp {
         index: usize,
         tile: &AlbumRect,
         corners: TileCorners,
-        alone: bool,
         can_preview: bool,
         cx: &mut Context<Self>,
     ) -> AnyElement {
@@ -221,12 +219,7 @@ impl OxiApp {
             .then(|| self.tray_item(index))
             .flatten();
         let preview_owner = cx.entity().downgrade();
-        let drag = self.tray_item(index).map(|item| TrayDrag {
-            item,
-            list: BoxList::Media,
-            name: attachment.file_name.clone().into(),
-            picture: picture.clone(),
-        });
+        let picture_to_drag = picture.clone();
         let inner = div()
             .id(("send-card-tile", index as u64))
             .debug_selector(move || format!("send-card-tile-{index}"))
@@ -286,8 +279,10 @@ impl OxiApp {
                         .child(badge),
                 )
             })
-            .child(self.send_card_tile_controls(index, attachment, tile.width, cx));
-        let inner = reorderable(inner, drag, alone, cx);
+            .map(|this| self.draggable_tile(this, index, tile, picture_to_drag, cx))
+            .child(self.send_card_tile_controls(index, attachment, tile.width, cx))
+            // Over the pill, so its ring holds while the pointer is there.
+            .children(self.tile_drop_mark(index, cx));
         let content = if let Some(item) = preview_item {
             inner
                 .context_menu(move |menu, _, _| {
@@ -338,8 +333,10 @@ impl OxiApp {
             return div().into_any_element();
         };
         // The pill takes its own presses and hover: none reaches the tile
-        // or the box under it.
-        let pill = div()
+        // or the box under it. A tile dropped on the pill still lands on
+        // the tile.
+        let pill = self
+            .drop_on_tile(div(), item.id, cx)
             .occlude()
             .absolute()
             .top_1()
@@ -641,7 +638,6 @@ impl OxiApp {
         );
         let drag = TrayDrag {
             item: item.clone(),
-            list: BoxList::Files,
             name: attachment.file_name.clone().into(),
             picture: picture.clone(),
         };
@@ -650,7 +646,7 @@ impl OxiApp {
             .debug_selector(move || format!("send-card-file-{index}"))
             .rounded_md();
         Some(
-            reorderable(row, Some(drag), alone, cx)
+            reorderable(row, drag, alone, cx)
                 .flex()
                 .items_center()
                 .gap_3()
@@ -755,8 +751,8 @@ impl OxiApp {
 }
 
 /// A mosaic rounds only its outer corners, as the sent album does.
-#[derive(Clone, Copy)]
-struct TileCorners {
+#[derive(Clone, Copy, Default)]
+pub(super) struct TileCorners {
     tl: bool,
     tr: bool,
     br: bool,
@@ -825,7 +821,7 @@ fn chosen_mark(chosen: bool, control: impl IntoElement) -> AnyElement {
 
 /// A hidden spoiler: darkened under tdesktop's drifting specks, the way
 /// the chat will show it.
-fn spoiler_veil(corners: TileCorners, round: bool) -> AnyElement {
+pub(super) fn spoiler_veil(corners: TileCorners, round: bool) -> AnyElement {
     div()
         .absolute()
         .inset_0()

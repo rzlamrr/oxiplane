@@ -28,11 +28,13 @@ impl StyleSource {
         match (prefs.start_with, named, &prefs.style_name) {
             (StartWith::Classic, _, _) => None,
             (StartWith::Stored, Some(path), _) => Some(Self::Variable(path)),
-            (StartWith::Stored, None, Some(name)) => Some(Self::Stored {
-                folder: OxiApp::styles_folder(),
-                name: name.clone(),
-            }),
-            (StartWith::Stored, None, None) => None,
+            (StartWith::Stored, None, Some(name)) if prefs.custom_style_on() => {
+                Some(Self::Stored {
+                    folder: OxiApp::styles_folder(),
+                    name: name.clone(),
+                })
+            }
+            (StartWith::Stored, None, _) => None,
         }
     }
 
@@ -318,5 +320,15 @@ mod motion_tests;
 
 #[cfg(test)]
 #[cfg(feature = "demo-capture")]
+#[path = "style_file_looks_tests.rs"]
+mod looks_tests;
+
+#[cfg(test)]
+#[cfg(feature = "demo-capture")]
 #[path = "style_file_picture_tests.rs"]
 mod picture_tests;
+
+#[cfg(test)]
+#[cfg(feature = "demo-capture")]
+#[path = "style_file_rest_tests.rs"]
+mod rest_tests;

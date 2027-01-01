@@ -2,10 +2,10 @@
 
 use super::*;
 use crate::ui::privacy_layer::ExceptionPicker;
+use crate::ui::settings_window::rows;
 use crate::ui::status_note::StatusNote;
 use crate::ui::user_error::user_error_for;
 use gpui_kit::assets::IconName;
-use gpui_kit::prelude::FluentBuilder as _;
 use oxi::lang::{keys, tr, tr_with};
 
 impl OxiApp {
@@ -19,40 +19,23 @@ impl OxiApp {
     ) -> AnyElement {
         let selected = current == Some(who);
         let locked = self.privacy_choice_locked(target, who);
-        div()
-            .id(format!(
+        rows::radio_row(
+            format!(
                 "privacy-choice-{}-{}",
                 target.label().replace(' ', "-"),
                 who.label().replace(' ', "-")
-            ))
-            .role(gpui_kit::Role::Button)
-            .aria_label(format!("{} · {}", target.label(), who.label()))
-            .tab_index(0)
-            .cursor_pointer()
-            .flex()
-            .items_center()
-            .gap_2()
-            .px_2()
-            .py_1()
-            .rounded_md()
-            .bg(if selected {
-                cx.theme().accent.opacity(0.15)
-            } else {
-                cx.theme().background
-            })
-            .child(div().text_xs().child(if selected { "●" } else { "○" }))
-            .child(div().text_sm().child(who.label()))
-            .when(locked, |row| {
-                row.child(
-                    Icon::new(IconName::Lock)
-                        .size(px(12.))
-                        .text_color(cx.theme().muted_foreground),
-                )
-            })
-            .on_click(cx.listener(move |this, _, window, cx| {
+            ),
+            who.label(),
+            None,
+            locked.then_some(IconName::Lock),
+            selected,
+            cx.listener(move |this, _, window, cx| {
                 this.set_privacy_target_who(target, who, window, cx);
-            }))
-            .into_any_element()
+            }),
+            cx,
+        )
+        .accessibility_label(format!("{} · {}", target.label(), who.label()))
+        .into_any_element()
     }
 
     /// Narrowing who can send voice messages needs Premium (tdesktop
@@ -91,38 +74,22 @@ impl OxiApp {
         kind: PrivacyExceptionKind,
         count: usize,
     ) -> AnyElement {
-        div()
-            .id(format!("privacy-exceptions-{kind:?}"))
-            .role(gpui_kit::Role::Button)
-            .aria_label(tr_with(
-                keys::Q_PREFS_EXCEPTIONS_2,
-                &[("label", (target.label())), ("label_2", (kind.label()))],
-            ))
-            .tab_index(0)
-            .cursor_pointer()
-            .flex()
-            .items_center()
-            .justify_between()
-            .px_2()
-            .py_1()
-            .rounded_md()
-            .child(div().text_sm().child(kind.label()))
-            .child(
-                div()
-                    .text_xs()
-                    .text_color(cx.theme().muted_foreground)
-                    .child(if count == 0 {
-                        tr(keys::SETTINGS_NO_BLOCKED_USERS).to_string()
-                    } else {
-                        format!("{count}")
-                    }),
-            )
-            .on_click(cx.listener(move |this, _, _, cx| {
+        let value = if count == 0 {
+            tr(keys::SETTINGS_NO_BLOCKED_USERS).to_string()
+        } else {
+            count.to_string()
+        };
+        rows::link_row(
+            format!("privacy-exceptions-{kind:?}"),
+            kind.label(),
+            Some(value.into()),
+            cx.listener(move |this, _, _, cx| {
                 this.privacy.layer.open_exceptions(target, kind);
                 this.privacy.layer.close_exception_picker();
                 cx.notify();
-            }))
-            .into_any_element()
+            }),
+            cx,
+        )
     }
 
     /// Slice S3: "Hide read time" toggle (TGX
@@ -136,43 +103,18 @@ impl OxiApp {
         let loading = self
             .session()
             .is_some_and(|s| s.settings.read_date.in_flight());
-        div()
-            .id("privacy-hide-read-time")
-            .role(gpui_kit::Role::Button)
-            .aria_label(tr(keys::EDIT_LASTSEEN_HIDE_READ_TIME))
-            .tab_index(0)
-            .cursor_pointer()
-            .flex()
-            .items_center()
-            .gap_2()
-            .px_2()
-            .py_1()
-            .rounded_md()
-            .child(div().text_xs().child(if hidden { "☑" } else { "☐" }))
-            .child(
-                div()
-                    .flex()
-                    .flex_col()
-                    .child(
-                        div()
-                            .text_sm()
-                            .child(tr(keys::EDIT_LASTSEEN_HIDE_READ_TIME)),
-                    )
-                    .child(
-                        div()
-                            .text_xs()
-                            .text_color(cx.theme().muted_foreground)
-                            .child(if loading {
-                                tr(keys::Q_PREFS_UPDATING)
-                            } else {
-                                tr(keys::Q_PREFS_DONT_SHARE_WHEN_YOUVE_READ)
-                            }),
-                    ),
-            )
-            .on_click(cx.listener(|this, _, _, cx| {
-                this.toggle_read_date(cx);
-            }))
-            .into_any_element()
+        rows::switch_row(
+            "privacy-hide-read-time",
+            tr(keys::EDIT_LASTSEEN_HIDE_READ_TIME),
+            Some(if loading {
+                tr(keys::Q_PREFS_UPDATING)
+            } else {
+                tr(keys::Q_PREFS_DONT_SHARE_WHEN_YOUVE_READ)
+            }),
+            hidden,
+            cx.listener(|this, _: &bool, _, cx| this.toggle_read_date(cx)),
+            cx,
+        )
     }
 
     /// Slice S3: flip `show_read_date`. Live: optimistic `set`; demo:
@@ -254,13 +196,7 @@ impl OxiApp {
             ));
         }
         if ids.is_empty() && chat_ids.is_empty() {
-            body = body.child(
-                div()
-                    .text_xs()
-                    .text_color(cx.theme().muted_foreground)
-                    .px_2()
-                    .child(tr(keys::Q_PREFS_NO_USERS_OR_GROUPS_ADDED)),
-            );
+            body = body.child(rows::note(tr(keys::Q_PREFS_NO_USERS_OR_GROUPS_ADDED), cx));
         }
         for user_id in ids {
             let user_id = *user_id;
@@ -277,7 +213,7 @@ impl OxiApp {
                     .flex()
                     .items_center()
                     .justify_between()
-                    .px_2()
+                    .px_3()
                     .py_1()
                     .child(div().text_sm().child(name))
                     .child(
@@ -306,7 +242,7 @@ impl OxiApp {
                     .flex()
                     .items_center()
                     .justify_between()
-                    .px_2()
+                    .px_3()
                     .py_1()
                     .child(div().text_sm().child(title))
                     .child(
@@ -381,35 +317,16 @@ impl OxiApp {
         about: &'static str,
         on: bool,
     ) -> AnyElement {
-        div()
-            .flex()
-            .items_center()
-            .justify_between()
-            .gap_2()
-            .px_2()
-            .py_1()
-            .child(
-                div()
-                    .min_w_0()
-                    .flex()
-                    .flex_col()
-                    .child(div().text_sm().child(label))
-                    .child(
-                        div()
-                            .text_xs()
-                            .text_color(cx.theme().muted_foreground)
-                            .child(about),
-                    ),
-            )
-            .child(
-                Switch::new(format!("privacy-exception-flag-{flag:?}-{kind:?}"))
-                    .checked(on)
-                    .accessibility_label(label)
-                    .on_click(cx.listener(move |this, &on: &bool, _, cx| {
-                        this.edit_exception_flag(target, kind, flag, on, cx);
-                    })),
-            )
-            .into_any_element()
+        rows::switch_row(
+            format!("privacy-exception-flag-{flag:?}-{kind:?}"),
+            label,
+            Some(about),
+            on,
+            cx.listener(move |this, &on: &bool, _, cx| {
+                this.edit_exception_flag(target, kind, flag, on, cx);
+            }),
+            cx,
+        )
     }
 
     /// What a contact picker with no row says: the contacts are still
@@ -419,7 +336,7 @@ impl OxiApp {
         let failed = session.is_some_and(|s| s.users_state.contacts.error().is_some());
         let loading = session.is_some_and(|s| !s.contacts_settled());
         let muted = cx.theme().muted_foreground;
-        let line = |text: &'static str| div().text_xs().text_color(muted).px_2().child(text);
+        let line = |text: &'static str| div().text_xs().text_color(muted).px_3().child(text);
         if failed {
             div()
                 .flex()
@@ -457,13 +374,7 @@ impl OxiApp {
             .filter(|r| !detail.always.contains(&r.user_id) && !detail.never.contains(&r.user_id))
             .collect();
         let mut body = div().flex().flex_col().gap_1().mt_1();
-        body = body.child(
-            div()
-                .text_xs()
-                .text_color(cx.theme().muted_foreground)
-                .px_1()
-                .child(tr(keys::Q_PREFS_CHOOSE_A_CONTACT)),
-        );
+        body = body.child(rows::heading(tr(keys::Q_PREFS_CHOOSE_A_CONTACT), cx));
         if rows.is_empty() {
             body = body.child(self.empty_contact_picker_note(cx));
         }
@@ -482,7 +393,7 @@ impl OxiApp {
                     .flex()
                     .items_center()
                     .gap_2()
-                    .px_2()
+                    .px_3()
                     .py_1()
                     .rounded_md()
                     .child(div().text_sm().child(row.name.clone()))
@@ -558,7 +469,7 @@ impl OxiApp {
                     .flex()
                     .items_center()
                     .gap_2()
-                    .px_2()
+                    .px_3()
                     .py_1()
                     .rounded_md()
                     .child(div().text_sm().child(title))

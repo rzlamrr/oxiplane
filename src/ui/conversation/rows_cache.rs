@@ -1,6 +1,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::*;
+use oxi::style::{OwnPost, Shown};
 use std::hash::{Hash, Hasher};
 
 pub(in crate::ui) struct RowsSource<'a> {
@@ -202,7 +203,7 @@ impl OxiApp {
         changed
             .into_iter()
             .map(|message| {
-                let ix = rows.iter().position(|row| row.contains(message.id))?;
+                let ix = crate::ui::history_row::find_row_by_id(rows, message.id)?;
                 let old = rows.get(ix)?.message(message.id)?;
                 same_place(old, &message).then_some((ix, message))
             })
@@ -341,6 +342,9 @@ impl OxiApp {
         let options = oxi::oxi::options::current();
         options.show_message_seconds.hash(&mut hasher);
         options.local_premium.hash(&mut hasher);
+        // Runs and names follow how posts look.
+        let posts = self.shape().post_look();
+        (posts.own == OwnPost::Incoming, posts.name == Shown::Shown).hash(&mut hasher);
         hasher.finish()
     }
 

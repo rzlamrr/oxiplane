@@ -301,8 +301,14 @@ fn kit_avatar_sized(
 /// the avatar size.
 fn initials_circle(name: &str, size: Pixels, radius: Pixels) -> AnyElement {
     let initials = avatar_initials(name);
-    let hue = (gpui_kit::hash(&SharedString::from(initials.clone())) % 12) as f32 * 30.;
-    let (background, foreground) = if crate::ui::chat_theme::is_dark_palette() {
+    let index = gpui_kit::hash(&SharedString::from(initials.clone())) % 12;
+    let hue = index as f32 * 30.;
+    let bright = crate::ui::style_look::bright_avatars()
+        .then(|| crate::ui::style_look::BRIGHT.get(index as usize))
+        .flatten();
+    let (background, foreground) = if let Some(bright) = bright {
+        (gpui_kit::rgb(*bright).into(), gpui_kit::white())
+    } else if crate::ui::chat_theme::is_dark_palette() {
         (
             gpui_kit::component::oklch(0.30, 0.05, hue),
             gpui_kit::component::oklch(0.82, 0.11, hue),
@@ -390,17 +396,24 @@ pub(super) fn message_chrome(
         media_led: false,
         bubbleless: false,
         actions: None,
-        actions_span: px(34.),
         bottom_bar: None,
+        below: None,
         media_width: None,
         max_width: None,
     }
 }
 
-/// Custom emoji ids in `entities` → downloaded sticker image paths, via the
+/// Logical edge for static custom emoji decoding: covers 14–24 pt × 1.25
+/// inline text and 36 pt × 1.25 jumbo emoji (= 45 pt) while staying inside the
+/// 128 px small-image atlas even at 2× HiDPI.
+const CUSTOM_EMOJI_DECODE_EDGE: f32 = 48.;
+
+/// Custom emoji ids in `entities` → downloaded sticker image sources, via the
 /// EmojiPanel's `getCustomEmojiStickers` cache (thumbnail first, else static
-/// WEBP — `StickerItem::display_file_id`). Ids without a resolved, downloaded
-/// sticker are absent; the renderer falls back to the span text.
+/// WEBP — `StickerItem::display_file_id`). Routed through `image_budget` at
+/// display edge so full-size 512×512 static WebPs never bloat RAM/VRAM. Ids
+/// without a resolved, downloaded sticker are absent; the renderer falls back
+/// to the span text.
 pub(in crate::ui) fn custom_emoji_paths(
     entities: &[TextEntity],
     stickers: Option<&oxi::emoji::CustomEmojiStickers>,
@@ -408,6 +421,7 @@ pub(in crate::ui) fn custom_emoji_paths(
     media_roots: &[PathBuf],
 ) -> HashMap<i64, ImageSource> {
     let mut out = HashMap::new();
+    let edge = px(CUSTOM_EMOJI_DECODE_EDGE);
     for entity in entities {
         let TextEntityKind::CustomEmoji { custom_emoji_id } = entity.kind else {
             continue;
@@ -422,7 +436,15 @@ pub(in crate::ui) fn custom_emoji_paths(
             .and_then(|f| f.usable_path())
             .and_then(|path| sandboxed_display_path(path, media_roots));
         if let Some(path) = path {
-            out.insert(custom_emoji_id, ImageSource::from(path));
+            out.insert(
+                custom_emoji_id,
+                super::image_budget::sized_media(
+                    &path,
+                    (edge, edge),
+                    None,
+                    super::image_budget::Fit::Contain,
+                ),
+            );
         }
     }
     out
@@ -570,18 +592,22 @@ fn paint_text_run(
         el = el.line_through();
     }
     if style.code || style.pre {
-        el = el.font_family(crate::ui::oxi_look::mono_font());
+        el = el.font_family(code_look::font());
     }
     if style.pre {
         return pre_block(order, breaks, run, msg_key, is_caption, index, font, cx);
     } else if style.code {
         // On the bubble itself where the style says so; its space stays.
         let fill = bubble_ink::under_code().is_none();
-        el = el.when(fill, |el| el.bg(fill_muted())).rounded_sm().px_1();
+        el = el
+            .when(fill, |el| el.bg(selection_ink::code_chip()))
+            .rounded_sm()
+            .px_1();
+        el = el.when_some(bubble_ink::code_color(), |el, color| el.text_color(color));
     }
     if let Some(link) = run.link.clone() {
         el = el
-            .text_color(accent_info())
+            .text_color(selection_ink::link().color)
             .underline()
             .cursor_pointer()
             .on_click(cx.listener(move |this, _, _, cx| {
@@ -621,7 +647,12 @@ fn pre_block(
         .clone()
         .filter(|language| !language.trim().is_empty());
     // Highlighted by language off the main thread; plain until ready.
-    let on_bubble = bubble_ink::under_code();
+    let on_bubble = bubble_ink::under_block();
+    let line = bubble_ink::block_line().filter(|_| code_look::line_width() > 0.);
+    let block_color = bubble_ink::block_color();
+    // With a line over every block the word for it is "Copy".
+    let language =
+        language.or_else(|| code_look::header_always().then(|| tr(keys::Q_MISC_COPY).to_string()));
     let background = on_bubble.map_or_else(bg_code, |bubble| bubble.fill);
     let styled = match super::code_highlight::lookup(
         run.style.language.as_deref().unwrap_or_default(),
@@ -637,13 +668,17 @@ fn pre_block(
             StyledText::new(code.clone())
         }
     };
+    // Code with a fill of its own is selected on that fill.
+    let ink = on_bubble
+        .is_none()
+        .then(|| selection_ink::ink_on(background.into()));
+    let _on_code = ink.map(|ink| selection_ink::on_fill(background.into(), ink));
     // The code takes part in the text selection like any paragraph.
     let body = super::selectable_text::SelectableRichText::new(
         format!("{id}-text"),
         code.clone().into(),
         styled,
     )
-    .selection_color(accent().opacity(0.35).into())
     .message(msg_key)
     .document_order(order)
     .copy_breaks(breaks);
@@ -656,12 +691,16 @@ fn pre_block(
         })
         .relative()
         .w_full()
-        .when(on_bubble.is_none(), |this| this.bg(background))
+        .when_some(ink, |this, ink| this.bg(background).text_color(ink))
         .rounded_md()
         .px_2()
         .py_1()
         .my_1()
-        .font_family(crate::ui::oxi_look::mono_font())
+        .font_family(code_look::font())
+        .when_some(block_color, |this, color| this.text_color(color))
+        .when_some(line, |this, color| {
+            this.border_l(px(code_look::LINE_WIDTH)).border_color(color)
+        })
         .when_some(language, |this, language| {
             // tdesktop copies the block on a click on this line.
             let text = copy_text.clone();
@@ -748,6 +787,12 @@ fn quote_block(
     } else {
         group.to_vec()
     };
+    // The quote has a fill of its own, and an ink that reads on it: its words,
+    // links, code and selection all go by that.
+    let ink = selection_ink::ink_on(bg_canvas().into());
+    let outgoing = selection_ink::outgoing();
+    let _on_quote = selection_ink::on_fill(bg_canvas().into(), ink);
+    let _code_in_quote = bubble_ink::in_quote(bg_canvas(), ink);
     let runs_row = inline_paragraph(
         order,
         breaks,
@@ -775,6 +820,7 @@ fn quote_block(
         .when(!quote_rtl, |this| this.border_l_2())
         .border_color(accent())
         .bg(bg_canvas())
+        .text_color(ink)
         .child(runs_row);
     if collapsible {
         let label = if expanded {
@@ -782,10 +828,22 @@ fn quote_block(
         } else {
             tr(keys::Q_MISC_SHOW_MORE)
         };
+        let id = format!("msg-quote-toggle-{}-{start}", msg_key.1);
+        #[cfg(test)]
+        if outgoing {
+            selection_ink::drawn::note(selection_ink::drawn::Drawn {
+                id: id.clone(),
+                selection: gpui_kit::transparent_black(),
+                ink,
+                link: ink,
+            });
+        }
         block = block.child(
-            Button::new(format!("msg-quote-toggle-{}-{start}", msg_key.1))
+            Button::new(id)
                 .label(label)
                 .ghost()
+                // In an outgoing bubble the label takes the quote's ink.
+                .when(outgoing, |button| button.text_color(ink))
                 .on_click(cx.listener(move |this, _, _, cx| {
                     this.message_ui.revealed.toggle_quote(key);
                     cx.notify();
@@ -840,11 +898,13 @@ enum InlineAction {
 }
 
 pub(in crate::ui) mod bubble_ink;
+pub(in crate::ui) mod code_look;
 mod footer;
 pub(in crate::ui) use footer::{DeliveryView, FooterMeta, message_footer, message_footer_meta};
 mod link_preview_tile;
 mod measure;
 pub(in crate::ui) mod revealed;
+pub(in crate::ui) mod selection_ink;
 pub(in crate::ui) use measure::{RichTextSource, measure_rich_text};
 mod of;
 mod paragraph;

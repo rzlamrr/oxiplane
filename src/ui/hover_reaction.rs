@@ -27,7 +27,7 @@ use std::time::Duration;
 mod geometry;
 #[path = "hover_reaction_offer.rs"]
 mod offer;
-use geometry::{EXPANDED_SKIP, Geometry, HEIGHT, STEP, WIDTH};
+use geometry::{Beside, EXPANDED_SKIP, Geometry, HEIGHT, STEP, WIDTH};
 
 /// How long the pointer rests on a message before its reactions are asked
 /// for. Telegram Desktop also waits this long (`kButtonShowDelay`) before it
@@ -53,6 +53,18 @@ const NEAR: f32 = 10.;
 const FADE: f32 = 24.;
 /// The scale of a button the pointer is not near.
 const SMALL: f32 = 2. / 3.;
+
+/// The room kept beside a `bubble` for its button, which the corner buttons
+/// stand past; `safe` is what a reader sees of the history less its
+/// scrollbar, `left` the side of the bubble. `None` where the gutter holds no
+/// such room.
+pub(super) fn resting_box(
+    bubble: Bounds<Pixels>,
+    safe: Bounds<Pixels>,
+    left: bool,
+) -> Option<Bounds<Pixels>> {
+    geometry::lane(bubble, safe, left)
+}
 
 /// What the button holds, in the order shown.
 #[derive(Clone, Debug, PartialEq)]
@@ -94,6 +106,8 @@ pub(super) struct HoverButton {
     asked: Asked,
     /// Where the bubble was last painted.
     at: Bounds<Pixels>,
+    /// What was painted around it that the button may not cover.
+    clear: Vec<Bounds<Pixels>>,
     shape: Shape,
     /// The pointer is on it or close to it, and since when that is so.
     near: Option<Instant>,
@@ -189,6 +203,13 @@ impl HoverButton {
     }
 }
 
+/// What the button of a bubble painted `at` may have to keep clear of.
+fn around(at: Bounds<Pixels>, window: WindowId) -> Vec<Bounds<Pixels>> {
+    // Past the open column's full height.
+    let reach = px(geometry::ADDED_MAX + 2. * HEIGHT + geometry::NEARBY);
+    super::keep_clear::within(at.dilate(reach), window)
+}
+
 /// The window's pointer, for the button: registered by each paint of the
 /// history.
 pub(super) fn listen(
@@ -198,13 +219,14 @@ pub(super) fn listen(
     cx: &mut App,
 ) {
     let moved = app.clone();
+    let id = window.window_handle().window_id();
     window.on_mouse_event(move |event: &MouseMoveEvent, phase, window, cx| {
         if phase.bubble() {
             let held = event.pressed_button.is_some();
             let _ = moved.update(cx, |this, cx| {
                 this.in_window_scope(window_chat, cx, |this, cx| {
                     let covered = this.hover_reaction_covered(window);
-                    this.hover_reaction_pointer(event.position, held, covered, cx);
+                    this.hover_reaction_pointer(event.position, held, covered, id, cx);
                 });
             });
         }
@@ -223,7 +245,7 @@ pub(super) fn listen(
     cx.defer(move |cx| {
         let _ = app.update(cx, |this, cx| {
             this.in_window_scope(window_chat, cx, |this, cx| {
-                this.hover_reaction_follow(pointer, cx)
+                this.hover_reaction_follow(pointer, id, cx)
             });
         });
     });
@@ -250,13 +272,31 @@ impl OxiApp {
         })
     }
 
-    fn hover_reaction_geometry(&self, button: &HoverButton, count: usize) -> Option<Geometry> {
-        let view = self.history.viewport.get()?.readable;
+    fn hover_reaction_geometry(
+        &self,
+        button: &HoverButton,
+        count: usize,
+        cx: &App,
+    ) -> Option<Geometry> {
+        let view = self.history.viewport.get()?;
+        let safe = crate::ui::history::clear_of_scrollbar(view.readable, view.full, cx);
         let session = self.session()?;
         let message = session.loaded_message(button.target.chat, button.target.message)?;
         let right = oxi::chat_wide::has_right_layout(message.is_outgoing, self.chat_wide());
-        let fast_share = crate::ui::history::fast_share_shown(message, session);
-        Some(Geometry::new(button.at, view, right, fast_share, count))
+        // The bubbles are mirrored in a right-to-left interface.
+        let left = right != gpui_kit::base::LayoutDirection::global(cx).is_rtl();
+        // Flush beside the round share button.
+        let flush = !right && crate::ui::history::fast_share_shown(message, session);
+        Geometry::new(
+            Beside {
+                bubble: button.at,
+                safe,
+                left,
+                flush,
+                clear: &button.clear,
+            },
+            count,
+        )
     }
 
     /// Whether the pointer is off the button's own hitbox: elsewhere, or
@@ -278,6 +318,7 @@ impl OxiApp {
         at: Point<Pixels>,
         held: bool,
         covered: bool,
+        window: WindowId,
         cx: &mut Context<Self>,
     ) {
         let now = cx.background_executor().now();
@@ -286,7 +327,7 @@ impl OxiApp {
             HoverReaction::Shown(button) => {
                 let count = self.hover_reaction_items(button.target).len();
                 let area = self
-                    .hover_reaction_geometry(button, count)
+                    .hover_reaction_geometry(button, count, cx)
                     .filter(|_| count > 0)
                     .map(|g| g.open_box(button.open(now).0));
                 let inflated = area.map(|area| area.dilate(px(NEAR)));
@@ -334,7 +375,7 @@ impl OxiApp {
         if !(near || same) {
             self.hover_reaction_leave(None, cx);
             if let Some((row, (target, bubble))) = found {
-                self.hover_reaction_show(row, target, bubble, cx);
+                self.hover_reaction_show(row, target, bubble, window, cx);
             }
             return;
         }
@@ -387,11 +428,13 @@ impl OxiApp {
         row: MessageId,
         target: ChatMessage,
         bubble: ChatMessage,
+        window: WindowId,
         cx: &mut Context<Self>,
     ) {
         let Some(at) = painted_now(bubble).and_then(|painted| painted.1) else {
             return;
         };
+        let clear = around(at, window);
         let asked = Asked::Waiting {
             _due: self.hover_reaction_ask_later(cx),
         };
@@ -407,6 +450,7 @@ impl OxiApp {
             row,
             asked,
             at,
+            clear,
             shape: Shape::Collapsed,
             near: None,
             scroll: 0.,
@@ -543,7 +587,7 @@ impl OxiApp {
         let count = self.hover_reaction_items(button.target).len();
         let open = button.open(cx.background_executor().now()).0;
         let near = self
-            .hover_reaction_geometry(button, count)
+            .hover_reaction_geometry(button, count, cx)
             .is_some_and(|g| g.open_box(open).dilate(px(NEAR)).contains(&pointer));
         if near {
             return;
@@ -558,16 +602,23 @@ impl OxiApp {
 
     /// The history painted: keep the button on its bubble, or drop it with
     /// the message (another chat, scrolled away, a menu, the setting off).
-    fn hover_reaction_follow(&mut self, pointer: Point<Pixels>, cx: &mut Context<Self>) {
+    fn hover_reaction_follow(
+        &mut self,
+        pointer: Point<Pixels>,
+        window: WindowId,
+        cx: &mut Context<Self>,
+    ) {
         let HoverReaction::Shown(button) = &self.chat_ui.hover_reaction else {
             return;
         };
         let moved = painted_now(button.bubble)
             .and_then(|painted| painted.1)
-            .filter(|at| *at != button.at);
-        if let Some(at) = moved {
+            .map(|at| (at, around(at, window)))
+            .filter(|(at, clear)| *at != button.at || *clear != button.clear);
+        if let Some((at, clear)) = moved {
             if let HoverReaction::Shown(button) = &mut self.chat_ui.hover_reaction {
                 button.at = at;
+                button.clear = clear;
                 cx.notify();
             }
             self.hover_reaction_release(pointer, cx);
@@ -589,7 +640,7 @@ impl OxiApp {
             let next = self.hover_reaction_message(row);
             self.hover_reaction_drop(cx);
             if let Some((target, bubble)) = next {
-                self.hover_reaction_show(row, target, bubble, cx);
+                self.hover_reaction_show(row, target, bubble, window, cx);
             }
             return;
         }
@@ -654,7 +705,7 @@ impl OxiApp {
         if items.is_empty() {
             return None;
         }
-        let geometry = self.hover_reaction_geometry(button, items.len())?;
+        let geometry = self.hover_reaction_geometry(button, items.len(), cx)?;
         let view = self.history.viewport.get()?.readable;
         let still = cx.reduce_motion()
             || oxi::power_saving::on(oxi::power_saving::Flag::EmojiChat)

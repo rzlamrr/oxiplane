@@ -4,6 +4,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::*;
+use gpui_kit::component::button::ButtonVariant;
 use oxi::ids::ChatId;
 use oxi::state::PublicChatsFetch;
 
@@ -162,6 +163,7 @@ impl OxiApp {
             alert
                 .description(text.clone())
                 .ok_text(tr(keys::CHANNELS_TOO_MUCH_PUBLIC_REVOKE))
+                .ok_variant(ButtonVariant::Danger)
                 .cancel_text(tr(keys::CANCEL))
                 .show_cancel(true)
                 .on_ok(move |_, _, cx| {

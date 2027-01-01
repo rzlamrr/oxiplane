@@ -38,7 +38,7 @@ pub(super) fn chat_row_label(input: &ChatRowInput<'_>) -> String {
         chat: input.chat,
         title: &input.chat.title,
         self_chat: input.saved,
-        archived: input.archived,
+        pin_list: input.pin_list(),
         is_bot: input.is_bot,
         online: input.online,
         title_badge: input.title_badge,
@@ -48,6 +48,8 @@ pub(super) fn chat_row_label(input: &ChatRowInput<'_>) -> String {
             .album
             .as_ref()
             .and_then(|album| album.caption.as_ref()),
+        label: input.label.as_deref(),
+        forwarded: input.forward_arrow(),
         forum: input.forum.as_ref().map(|line| &line.forum),
         promotion: input.promotion.as_ref(),
         date_audio: date_audio.as_deref(),

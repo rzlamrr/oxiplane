@@ -94,6 +94,7 @@ impl OxiApp {
             viewer_can_restrict: session.chat_can_restrict_members(chat_id),
             viewer_can_manage_tags: session.chat_can_manage_tags(chat_id),
             viewer_can_add: session.chat_can_add_members(chat_id),
+            viewer_can_upgrade: session.chat_is_owner(chat_id),
             chat_is_open: session.open_chat_id() == Some(chat_id),
         })
     }
@@ -333,7 +334,11 @@ impl OxiApp {
     fn remove_from_banned(&mut self, chat_id: ChatId, user_id: i64, cx: &mut Context<Self>) {
         let note = match self.live.as_mut() {
             Some(live) => match live.driver.remove_from_banned(chat_id, user_id) {
-                Ok(Some(_)) => StatusNote::silent(tr(keys::Q_PEOPLE_MEMBER_UNBANNED)),
+                // Confirmed by the session when TDLib answers.
+                Ok(Some(_)) => {
+                    cx.notify();
+                    return;
+                }
                 Ok(None) | Err(_) => StatusNote::error(tr(keys::Q_PEOPLE_COULD_NOT_UNBAN_MEMBER)),
             },
             None => StatusNote::info(tr(keys::Q_PEOPLE_MEMBER_ACTIONS_NEED_A_LIVE)),

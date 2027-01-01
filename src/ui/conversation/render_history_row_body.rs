@@ -57,10 +57,22 @@ impl OxiApp {
                     joined_above: joined_above(false),
                     ..look
                 };
+                let drawn = chrome.drawn(messages);
+                let messages: &[HistoryMessage] = &drawn;
                 for message in messages {
                     self.tick_media_spoiler(message, cx);
                 }
                 let refs: Vec<&HistoryMessage> = messages.iter().collect();
+                let saved = refs.first().and_then(|first| {
+                    crate::ui::history::saved_sender::saved_chrome(
+                        chrome,
+                        first,
+                        &look.sizes.forward,
+                        session,
+                        &shared.media_roots,
+                    )
+                });
+                let chrome = saved.as_ref().map_or(&**chrome, |(chrome, _)| chrome);
                 let sender_status = refs.first().and_then(|first| {
                     self.sender_status_element(
                         chrome.sender.as_ref(),
@@ -70,7 +82,10 @@ impl OxiApp {
                 });
                 let avatar = self.history_sender_avatar(
                     chrome,
-                    refs.first().and_then(|first| first.sender),
+                    match &saved {
+                        Some((_, sender)) => *sender,
+                        None => refs.first().and_then(|first| first.sender),
+                    },
                     cx,
                 );
                 // The first item's headers open the album, as its
@@ -166,17 +181,27 @@ impl OxiApp {
                         .into_any_element(),
                     _ => row,
                 };
-                match frame {
+                let row = match frame {
                     Some(frame) => self.album_row_frame(frame, row, cx),
                     None => row,
-                }
+                };
+                crate::ui::keep_clear::rows(row).into_any_element()
             }
             HistoryRow::Single(inputs) => {
                 let message = &inputs.message;
-                let chrome = &inputs.chrome;
+                let saved = crate::ui::history::saved_sender::saved_chrome(
+                    &inputs.chrome,
+                    message,
+                    &look.sizes.forward,
+                    self.session(),
+                    &shared.media_roots,
+                );
+                let chrome = saved.as_ref().map_or(&inputs.chrome, |(chrome, _)| chrome);
                 let inline = self
                     .inline_frame(message, Some(chrome), cx)
                     .map(|frame| self.with_speed_pill(frame, cx));
+                let drawn = inputs.chrome.drawn(std::slice::from_ref(message));
+                let message = drawn.first().unwrap_or(message);
                 let animation_playing = self.gif_playing(message.chat_id, message.id);
                 let animation = animation_playing
                     .then(|| self.playback.gif_play())
@@ -195,7 +220,11 @@ impl OxiApp {
                     oxi::ids::ChatMessage::new(message.chat_id, message.id),
                     cx,
                 );
-                let avatar = self.history_sender_avatar(chrome, message.sender, cx);
+                let sender = match &saved {
+                    Some((_, sender)) => *sender,
+                    None => message.sender,
+                };
+                let avatar = self.history_sender_avatar(chrome, sender, cx);
                 // A widget fills its bubble edge to edge, inside the
                 // border, as wide as the bubble gets (Telegram Desktop
                 // `HtmlWidget::countCurrentSize`).
@@ -399,8 +428,9 @@ impl OxiApp {
                                 .child(tr(keys::Q_CHAT_FAILED_TO_SEND_RIGHT_CLICK)),
                         )
                     })
-                    .children(selection_overlay)
-                    .into_any_element();
+                    .children(selection_overlay);
+                // What it paints, the reaction button keeps off.
+                let element = crate::ui::keep_clear::rows(element).into_any_element();
                 match vanishing {
                     Some(t) => self.ghost_row(row_chat, row_msg, t, element),
                     None => element,
@@ -519,8 +549,14 @@ impl OxiApp {
         cx.notify();
     }
 
-    /// "Couldn't load messages · Retry" centred in the topic pane.
-    pub(in crate::ui) fn topic_load_failed_row(&self, cx: &mut Context<Self>) -> impl IntoElement {
+    /// "Couldn't load messages · Retry" centred in the topic pane, keeping
+    /// the Retry button as a sibling outside the empty `Role::List`.
+    pub(in crate::ui) fn topic_load_failed_row(
+        &self,
+        sender_name: &str,
+        window: &Window,
+        cx: &mut Context<Self>,
+    ) -> impl IntoElement {
         div()
             .id("topic-load-failed")
             .flex_1()
@@ -531,10 +567,18 @@ impl OxiApp {
             .gap_2()
             .p_6()
             .child(
-                div()
-                    .text_sm()
-                    .text_color(cx.theme().muted_foreground)
-                    .child(tr(keys::Q_CHAT_COULDN_T_LOAD_MESSAGES)),
+                self.history_placeholder_list_inline(
+                    "topic-load-failed-list",
+                    sender_name,
+                    tr(keys::Q_CHAT_COULDN_T_LOAD_MESSAGES),
+                    div()
+                        .text_sm()
+                        .text_color(cx.theme().muted_foreground)
+                        .child(tr(keys::Q_CHAT_COULDN_T_LOAD_MESSAGES))
+                        .into_any_element(),
+                    window,
+                    cx,
+                ),
             )
             .child(
                 Button::new("topic-retry")

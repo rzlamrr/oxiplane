@@ -865,6 +865,26 @@ GPUI update:
 The vendored gpui-base and gpui-component, and Quill's own code, build their
 rectangular masks with `ContentMask::rect` too.
 
+## Corner radii of a surface
+
+Changed by the Quill project in 2026 (#1818,
+`docs/decisions/rounded-content-masks.md`). Upstream's `surface` element
+ignores its corner radii (a TODO in its paint). Upstream files touched:
+
+- `src/scene.rs`: `PaintSurface::corner_mask`, a `RoundedMask` the renderers
+  cut on top of the content mask. The default has no radii and cuts nothing.
+- `src/window.rs`: `paint_surface` and `paint_surface_frame` take the element's
+  bounds, the picture's bounds and the corner radii, in the order of
+  `paint_image`. The shape is the element's rectangle, snapped like a quad's,
+  with radii clamped to half its shorter side.
+- `src/elements/surface.rs`: passes the style's corner radii.
+- `src/scene/snapshot.rs`, `src/scene/backdrop_sharp.rs`: a captured surface's
+  shape maps into the snapshot with its bounds (`SlotSpace::rounded`, split
+  out of `SlotSpace::mask`).
+
+Tests: `src/ui/rounded_mask_tests.rs`,
+`src/ui/video_player/tests/surface_corners.rs`.
+
 ## Snapshots
 
 Changed by the Quill project in 2026 (docs/decisions/snapshot-transitions.md).
@@ -1206,6 +1226,24 @@ focus-lost listener cannot tell from a blur on purpose. Quill's keyboard
 home moves the keyboard after the first and leaves the second (issue 1765,
 `src/ui/keyboard_home.rs`; tests `src/ui/account_focus_tests.rs`).
 
+## A font family on part of a run
+
+`src/elements/text.rs`: `StyledText::apply_font_family_overrides` cuts a run
+where a range starts or ends inside it, and is public. Upstream changes only
+runs that lie wholly inside a range, so inline code with no highlight of its
+own (`message.code.fill: none`) stayed in the text font. Quill's measurement
+and bidi lines call the same function.
+
+## No line break inside a link
+
+`src/text_system/line_wrapper.rs`: `LineWrapper::break_indices` offers no
+break inside an unbroken stretch that holds `://` or starts with a domain name,
+in any script; Chinese and Japanese characters end it. The domain is read
+without the punctuation around it and without a port.
+Upstream breaks after `https://`, and the room Quill keeps for a message's
+time is glued to the word before it, so a link that fitted was cut in two.
+A link longer than a line breaks where the line ends.
+
 ## `aria_active_descendant_for` for non-ancestor focus owners
 
 Added by the Quill project in 2026 so comboboxes whose options live in a sibling list or deferred overlay (such as
@@ -1223,3 +1261,32 @@ descendant while keyboard focus stays on their dedicated owner handle:
   view frames.
 
 Tests: `src/ui/search_ui/a11y_tests.rs`.
+
+## File drags count as pointer input
+
+`src/window.rs`, `dispatch_event`: `FileDrop` `Entered`, `Pending` and
+`Submit` set the input modality to `Mouse`. A window sees no mouse move
+while a file is dragged in from another app, so after a key press the
+modality stayed `Keyboard`, no hitbox was hovered and the drop reached no
+`on_drop`.
+
+Test: `a_file_dropped_right_after_a_key_press_still_lands` in
+`src/ui/chat_list/drop_topic_tests.rs`.
+
+## Subtree tab-stop suppression (`skip_tab_stops`)
+
+Added by the Quill project in 2026 so unfocused message rows and hover-only
+corner buttons stay out of the keyboard `Tab` cycle without mutating shared
+`FocusHandle`s or patching every inner widget:
+
+- `src/tab_stop.rs`: `TabStopMap::skip_depth`, `TabStopOperation::{SkipStart,
+  SkipEnd}` (replayed in `TabStopMap::replay` for cached views), and
+  `TabStopMap::{begin_skip, end_skip}`. `TabStopMap::insert` still inserts the
+  handle into `by_id` and records `tab_stop: focus_handle.tab_stop &&
+  self.skip_depth == 0`, so `Tab` from a mouse-clicked control inside a
+  suppressed subtree still continues from its document position.
+- `src/elements/div.rs`: `InteractiveElement::skip_tab_stops(bool)` and
+  `Interactivity::skip_tab_stops`, calling `TabStopMap::{begin_skip, end_skip}`
+  in `Interactivity::paint` around `window.with_tab_group(...)`.
+
+Tests: `src/ui/history_a11y_tests.rs`.

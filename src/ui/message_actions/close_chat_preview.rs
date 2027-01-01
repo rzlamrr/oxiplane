@@ -241,11 +241,7 @@ impl OxiApp {
         let Some(chat) = chat else {
             return div().into_any_element();
         };
-        let pinned = if chat.in_archive() {
-            chat.archive_is_pinned()
-        } else {
-            chat.is_pinned()
-        };
+        let pinned = chat.is_pinned_in(self.chat_pin_list(&chat));
         let unread = chat.is_marked_as_unread || chat.unread_count > 0;
         let archived = chat.in_archive();
         let can_clear = chat.can_be_deleted_only_for_self || chat.can_be_deleted_for_all_users;
@@ -275,7 +271,7 @@ impl OxiApp {
                         .menu_key_target(row_key($order), &self.frame.menu.items, $cx)
                         .role(gpui_kit::Role::MenuItem)
                         .aria_label($label)
-                        .child(Icon::new($icon).size(px(16.)))
+                        .child(self.frame.menu.items.icon($icon, false))
                         .child($label)
                         .menu_aim_row(row_key($order), $cx)
                         .on_click($cx.listener(move |$this, _, _, $cx| $body))
@@ -298,7 +294,7 @@ impl OxiApp {
                         .menu_key_target(row_key($order), &self.frame.menu.items, $cx)
                         .role(gpui_kit::Role::MenuItem)
                         .aria_label($label)
-                        .child(Icon::new($icon).size(px(16.)))
+                        .child(self.frame.menu.items.icon($icon, false))
                         .child($label)
                         .menu_aim_row(row_key($order), $cx)
                         .on_click($cx.listener(move |$this, _, $window, $cx| $body))

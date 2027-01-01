@@ -22,6 +22,7 @@ thread_local! {
     static VIEWPORT: Cell<Option<Bounds<Pixels>>> = const { Cell::new(None) };
 }
 
+mod paint;
 mod selection_record;
 mod selection_start;
 use selection_record::with_selected;
@@ -146,18 +147,7 @@ pub(super) fn text_runs(text: &str, style: &TextStyle, source: &BidiSource) -> V
     if ix < text.len() {
         runs.push(style.to_run(text.len() - ix));
     }
-    let mut offset = 0;
-    for run in &mut runs {
-        let end = offset + run.len;
-        if let Some((_, family)) = source
-            .font_families
-            .iter()
-            .find(|(range, _)| offset >= range.start && end <= range.end)
-        {
-            run.font.family = family.clone();
-        }
-        offset = end;
-    }
+    StyledText::apply_font_family_overrides(&mut runs, &source.font_families);
     runs
 }
 
@@ -174,7 +164,7 @@ impl SelectableRichText {
             on_hover: None,
             underline_on_hover: Vec::new(),
             underline_color: gpui_kit::hsla(0., 0., 0., 0.),
-            selection_color: gpui_kit::hsla(0.58, 0.8, 0.6, 0.35),
+            selection_color: super::message_text::selection_ink::selection(),
             document_order: 0,
             message: None,
             spoilers: Vec::new(),
@@ -645,6 +635,8 @@ impl Element for SelectableRichText {
             .with_rendered_element(handle, window, cx);
         handle.register(registration, window, cx);
         let layout = self.laid(bounds);
+        let lines = || layout.range_rects(0..self.text.len());
+        super::keep_clear::note_text(self.message.map(|_| &*self.text), lines, window);
         // The message of the text the selection started in is kept with the
         // window's selection record (one entry, replaced by the next
         // anchor), not in a table of every text ever painted.
@@ -721,24 +713,33 @@ impl Element for SelectableRichText {
                 selected.emoji.insert((order, at), fallback);
             }
         });
-        for range in projection.ranges().iter().flatten() {
-            for quad in layout.range_rects(range.clone()) {
-                window.paint_quad(fill(quad, self.selection_color));
-            }
-        }
+        #[cfg(test)]
+        super::message_text::selection_ink::drawn::note(
+            super::message_text::selection_ink::drawn::Drawn {
+                id: format!("{:?}", self.id),
+                selection: self.selection_color,
+                ink: window.text_style().color,
+                link: self.underline_color,
+            },
+        );
+        let selected: Vec<Bounds<Pixels>> = projection
+            .ranges()
+            .iter()
+            .flatten()
+            .flat_map(|range| layout.range_rects(range.clone()))
+            .collect();
+        let highlight = self.selection_color;
         let paragraph = self.paragraph.clone();
         let styled = &mut self.styled;
-        let mut draw = |window: &mut Window, cx: &mut App| match &paragraph {
-            Some(paragraph) => paragraph.paint(bounds.origin, bounds.size.width, window, cx),
-            None => styled.paint(
-                global_id,
-                inspector_id,
-                bounds,
-                &mut (),
-                &mut (),
+        let mut draw = |window: &mut Window, cx: &mut App| {
+            paint::text(
+                paragraph.as_deref(),
+                styled,
+                (&selected, highlight),
+                (global_id, inspector_id, bounds),
                 window,
                 cx,
-            ),
+            )
         };
         match &self.reveal {
             Some(reveal) => reveal.paint(bounds, window, cx, &mut draw),
@@ -1004,8 +1005,18 @@ mod redraw_tests;
 
 #[cfg(test)]
 #[cfg(feature = "demo-capture")]
+#[path = "selectable_text_wrap_tests.rs"]
+mod wrap_tests;
+
+#[cfg(test)]
+#[cfg(feature = "demo-capture")]
 #[path = "selectable_text_window_tests.rs"]
 mod window_tests;
+
+#[cfg(test)]
+#[cfg(feature = "demo-capture")]
+#[path = "selectable_text_paint_tests.rs"]
+mod paint_tests;
 
 #[cfg(test)]
 #[cfg(feature = "demo-capture")]
@@ -1225,3 +1236,7 @@ mod tests {
         assert_eq!(quote.text, source);
     }
 }
+
+#[cfg(test)]
+#[path = "selectable_text_font_tests.rs"]
+mod font_tests;

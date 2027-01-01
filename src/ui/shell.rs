@@ -467,7 +467,9 @@ impl OxiShell {
                         .max_h((window.viewport_size().height - px(48.)).max(px(120.)));
                     // Every dialog's pictures go through the main window's
                     // bounded image cache, so closing one lets them go.
-                    let dialog = super::dialog_image_cache::cover(dialog, app_c.read(cx), window);
+                    let app = app_c.read(cx);
+                    let settings = host.is_none() && app.settings.open();
+                    let dialog = super::dialog_image_cache::cover(dialog, app, settings, window);
                     app_c.update(cx, |app, _| app.set_window_scope(outer));
                     dialog
                 });
@@ -595,6 +597,9 @@ impl OxiApp {
     }
 }
 
+/// How far the kit paints a focus ring outside its control.
+const FOCUS_RING_ROOM: f32 = 3.;
+
 /// Bound every dialog body to the current window and keep its header/footer visible.
 pub(crate) fn scrollable_dialog_content<F>(
     build: F,
@@ -649,19 +654,34 @@ fn dialog_scroll_region(
     // make the end of the visible area a deliberate boundary, so
     // content that continues below reads as scrolled, not cut off.
     let border = cx.theme().border;
+    let ring = px(FOCUS_RING_ROOM);
     content.min_h_0().child(
         div()
-            .id("dialog-body-scroll")
-            .role(Role::ScrollView)
-            .aria_label(tr(keys::Q_MISC_DIALOG_CONTENT))
+            .flex()
+            .flex_col()
             .w_full()
+            .min_h_0()
             .max_h(available)
-            .overflow_y_scroll()
-            .scrollbar_maybe(scroll)
-            .pb_2()
             .border_b_1()
             .border_color(border)
-            .child(body),
+            .child(
+                div()
+                    .id("dialog-body-scroll")
+                    .test_support()
+                    .role(Role::ScrollView)
+                    .aria_label(tr(keys::Q_MISC_DIALOG_CONTENT))
+                    // The region clips: it reaches past the body for a
+                    // field's focus ring, and the body stays in place.
+                    .mt(-ring)
+                    .mx(-ring)
+                    .pt(ring)
+                    .px(ring)
+                    .min_h_0()
+                    .overflow_y_scroll()
+                    .scrollbar_maybe(scroll)
+                    .pb_2()
+                    .child(body),
+            ),
     )
 }
 

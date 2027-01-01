@@ -409,7 +409,7 @@ impl OxiApp {
             message_ids: state.selected_ids(),
             send_copy: false,
             remove_caption: false,
-            topic_id: None,
+            topic_id: oxi::ids::TopicId::None,
             range_anchor: None,
         };
         self.share.forward.begin_selection(draft);

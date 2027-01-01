@@ -740,6 +740,26 @@ mod admin_review_tests;
 
 #[cfg(test)]
 #[cfg(feature = "demo-capture")]
+mod moderation_gap_tests;
+
+#[cfg(test)]
+#[cfg(feature = "demo-capture")]
+mod moderation_layout_tests;
+
+#[cfg(test)]
+#[cfg(feature = "demo-capture")]
+mod moderation_narrow_tests;
+
+#[cfg(test)]
+#[cfg(feature = "demo-capture")]
+mod moderation_selection_tests;
+
+#[cfg(test)]
+#[cfg(feature = "demo-capture")]
+mod moderation_upgrade_tests;
+
+#[cfg(test)]
+#[cfg(feature = "demo-capture")]
 mod admin_row_tests;
 
 #[cfg(test)]

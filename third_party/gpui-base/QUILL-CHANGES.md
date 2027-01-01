@@ -1,18 +1,65 @@
 # Changes made by the Quill project
 
-This directory is gpui-base 1.1.0 from crates.io (Apache-2.0,
+This directory is gpui-base 1.2.0 from crates.io (Apache-2.0,
 `LICENSE-APACHE`), used through `[patch.crates-io]` in Quill's
-`Cargo.toml`. The commit `2ec7603d5af8af97687a0115aae038096b0414bd`
-("Vendor the unmodified gpui-base 1.1.0 registry copy of gpui-base") added the
+`Cargo.toml`. The commit `79b8d374836df1a734cdbd8f7316e4f4af838b8c`
+("Vendor the unmodified gpui-base 1.2.0 registry copy of gpui-base") added the
 unmodified registry copy (without the registry's `.cargo-ok`,
 `.cargo_vcs_info.json`, `Cargo.toml.orig` and `Cargo.lock`), so
-`git diff 2ec7603d5af8af97687a0115aae038096b0414bd -- third_party/gpui-base`
+`git diff 79b8d374836df1a734cdbd8f7316e4f4af838b8c -- third_party/gpui-base`
 shows every change. (The patch was first made on 0.7.0, vendored in `eb465597`,
 carried to 0.7.1 in `docs/decisions/codex-gpui-kit-0.7.1.md`, to 0.7.3 in
 `docs/decisions/gpui-kit-0-7-3.md` and to 0.8.0 in
 `docs/decisions/gpui-kit-0-8-0.md`, to 0.8.1 in `docs/decisions/gpui-kit-0-8-1.md`, to 0.11.0 in
 `docs/decisions/gpui-kit-0-11-0.md`, to 0.12.0 in `docs/decisions/gpui-kit-0-12-0.md`, to 0.13.0 in
-`docs/decisions/gpui-kit-0-13-0.md`, to 1.0.0 in `docs/decisions/gpui-kit-1-0-0.md`, and to 1.1.0 in `docs/decisions/gpui-kit-1-1-0.md`.)
+`docs/decisions/gpui-kit-0-13-0.md`, to 1.0.0 in `docs/decisions/gpui-kit-1-0-0.md`, to 1.1.0 in `docs/decisions/gpui-kit-1-1-0.md`, and to 1.2.0 in
+`docs/decisions/gpui-kit-1-2-0.md`.)
+
+The first letter of every wrapped row is selectable (#1822), in
+`src/text_selection.rs`: a run whose own geometry is a `TextLayout`
+(`RunGeometry::text_layout`) is projected by the glyph walk over its rows, as a plain
+run is. The per-character path asked `position_for_index` for each character, which
+answers for a byte at a soft wrap with the end of the row above, so a drag on the second
+or a later row started at its second letter, and one that ran past a row's end took the
+next row's first. Tests: `text_selection/wrapped_row_tests.rs`.
+
+1.2.0 note (`docs/decisions/gpui-kit-1-2-0.md`): one patch is dropped, the rest are kept.
+
+- Dropped, upstream absorbed: Ctrl+N, Ctrl+P and Ctrl+D on macOS (#5200), the
+  last of the "Cocoa Ctrl text keys" patch
+  (`docs/decisions/native-macos-shortcuts.md`).
+- Left out of upstream 1.2.0, because Quill's `row_wrap.rs` and `LineWindow`
+  replace the code it changes: wrapping lines on screen first after a font
+  change (#5230: `begin_font`, `font_generation`), wrapping the lines above a
+  reveal target (#5057), the faster width sums for non-ASCII text (#5219:
+  `text_wrapper/char_widths.rs`, `monospace.rs`, `wrap_width.rs`), rows without
+  a `LineItem` while soft wrap is off (#5012: `PlainLines`), and the tests of
+  all four. `tab_stops.rs`: `certain_tab_stop`, which only the width cache
+  calls, is built for its test alone.
+- `input/base/element.rs`: a range's corners come from upstream's one walk over
+  the rows (`layout_ranges_corners`), which counts the height of inline
+  completion lines; bidi rows (`range_rects`), omitted rows and `fill_paths`
+  are ported onto it.
+- `input/editor/display_map/{inline_line,text_wrapper}.rs`: `shaped_ranges`
+  and `shaped_ranges_within` know `Content::Bidi`; a left-to-right row finds a
+  caret with upstream's binary search (`x_for_index_in_order`). `LineLayout`
+  gains `is_placeholder`, so the caret of an empty field stands where its
+  alignment puts it (#5148). An empty text area takes the direction of its
+  placeholder (#5129); one without right-to-left text keeps `text_align`.
+- `input/base/state.rs`: undo now survives `disabled` and read-only (#5063). An
+  unrecorded edit that changes only formatting spans also discards the
+  suspended steps.
+- `root.rs`: Tab with the focus left on an element no longer drawn moves the
+  focus (upstream), in the window that took this one over too (Quill).
+- `scrollbar.rs`: upstream shows a hidden bar only for scrolls the user makes
+  (#4957). A wheel notch glides over the frames after its event
+  (`WheelGlider`), so a glide under way counts as the user's scroll
+  (`a_gliding_wheel_notch_shows_the_bar`). The new drag-end check (#5064) reads
+  the app's clock.
+- `tabs.rs`: the step comes from upstream's `roving_focus::Step`; Quill's
+  `TabListState` and `on_focus_tab` stay.
+- Tests: two scrollbar tests follow the app's clock and the user-scroll rule,
+  and the document highlight test allows every row of a short wrapped line.
 
 1.1.0 note (`docs/decisions/gpui-kit-1-1-0.md`):
 
@@ -281,16 +328,6 @@ by the wrappers that forward `a11y_role`: `test_support.rs`,
 `focus_trap.rs` and `a11y_disabled.rs`. Without it a tagged `div` that
 passes through `.test_support()` or a focus trap lost its tag.
 
-## Cocoa Ctrl text keys on macOS
-
-`src/input/base/state.rs`: the input binds the rest of macOS's standard
-Ctrl text keys next to the existing Ctrl+A / Ctrl+E: Ctrl+F / B / N / P move
-the caret, Ctrl+D deletes forward, Ctrl+H deletes back, Ctrl+K deletes to the
-end of the line. GPUI hands a key to AppKit's text system only when no
-binding matches, and then drops the command, so a field had none of these
-unless the keymap names them. Background:
-`docs/decisions/native-macos-shortcuts.md`.
-
 ## The caret blinks in an active window only
 
 `src/input/base/state.rs`: a field focused while its window was inactive
@@ -517,3 +554,9 @@ over lists whose rows and buttons reach the edge, and the track took every
 press in its strip and jumped the list. `Scrollbar::thumb_press_only(true)`
 lets a press beside the thumb through to what is under it, and sets the arrow
 cursor over a shown thumb only. Off by default: other bars behave as before.
+
+## Backgrounds apart from glyphs in a bidi paragraph
+
+`src/input/bidi_paragraph.rs`: `BidiParagraph::paint_background` and
+`paint_foreground`, which `paint` calls in turn. Message text paints its
+selection between them, so a code chip's fill does not cover it.

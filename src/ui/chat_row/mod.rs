@@ -20,6 +20,7 @@ use oxi::local_path::sandboxed_display_path;
 use oxi::peer_badge::TitleBadge;
 use oxi::state::{ChatSummary, RowStatusIcon, Session, SidebarLine};
 use oxi::style::{LabelColor, RowLines, Shown};
+use oxi::telegram::envelope::ChatList;
 use oxi::telegram::envelope::{
     ChatKind, EphemeralMessageContent, MessageContent, effective_content,
 };
@@ -195,6 +196,8 @@ pub(super) fn session_chat_row(
     cx: &mut Context<OxiApp>,
 ) -> impl IntoElement + Styled + StatefulInteractiveElement + use<> {
     let row_label = a11y::chat_row_label(&input);
+    let forward_arrow = input.forward_arrow();
+    let list = input.pin_list();
     let ChatRowInput {
         chat,
         selected,
@@ -203,7 +206,7 @@ pub(super) fn session_chat_row(
         show_tags,
         photo_path,
         draggable,
-        archived,
+        archived: _,
         selecting,
         checked,
         fx,
@@ -219,6 +222,7 @@ pub(super) fn session_chat_row(
         preview_sender,
         preview_emoji,
         album,
+        label,
         kind_icon,
         forum,
         story_ring,
@@ -283,10 +287,12 @@ pub(super) fn session_chat_row(
         Some((text, style)) => (text.clone(), style),
         None => (preview, chat.last_preview_style()),
     };
+    let label = label.filter(|_| from_last && caption.is_none());
     let is_label = m.chat_row_label_color == LabelColor::Accent
         && from_last
         && caption.is_none()
-        && oxi::chat_row_a11y::preview_is_label(chat);
+        && (label.is_some() || oxi::chat_row_a11y::preview_is_label(chat));
+    let preview = label.unwrap_or(preview);
     // A sender prefix and a right-to-left preview are one line of text, whose direction
     // comes from the first strong character (a Latin name: left-to-right).
     let combine_prefix = preview_sender.is_some()
@@ -333,6 +339,7 @@ pub(super) fn session_chat_row(
     };
     let has_reactions =
         chat.unread_reaction_count > 0 && oxi::oxi::display::current().shows_reactions(&chat.kind);
+    let pinned = chat.is_pinned_in(list);
     // The counters at the trailing edge: on the topics line of a forum row,
     // else on the preview line.
     let badge_muted = match forum.as_ref().map(|line| &line.forum) {
@@ -341,7 +348,7 @@ pub(super) fn session_chat_row(
     };
     let badges = row_badges::row_badges(
         ("unread-pill", id.0 as u64).into(),
-        chat.is_pinned_in(archived),
+        pinned,
         ink.badges,
         muted_fg,
         badge_muted,
@@ -411,7 +418,6 @@ pub(super) fn session_chat_row(
         cx,
     )
     .into_any_element();
-    let pinned = chat.is_pinned_in(archived);
     // The narrow list names its pictures on hover.
     let name_tip = (form == ListForm::Pictures).then(|| SharedString::from(title.clone()));
     div()
@@ -725,6 +731,17 @@ pub(super) fn session_chat_row(
                                                 )
                                             },
                                         )
+                                        .when(forward_arrow && from_last, |this| {
+                                            this.child(
+                                                div()
+                                                    .debug_selector(move || {
+                                                        format!("row-forward-{}", id.0)
+                                                    })
+                                                    .flex_none()
+                                                    .mr_1()
+                                                    .child(row_glyph(IconName::Forward, muted_fg)),
+                                            )
+                                        })
                                         .children(match &album {
                                             Some(album) => album_pictures::pictures(id, &album.pictures, thumb),
                                             None => chat
@@ -834,7 +851,7 @@ pub(super) fn session_chat_row(
         .when(draggable, |this| {
             let drag = PinnedChatDrag {
                 chat_id: id,
-                archived,
+                list,
             };
             this.on_drag(drag, |drag: &PinnedChatDrag, _, _, cx| cx.new(|_| drag.clone()))
                 .drag_start_distance(px(oxi::selection_drag::START_DRAG_DISTANCE))
@@ -856,7 +873,7 @@ pub(super) fn session_chat_row(
 #[derive(Clone)]
 pub(super) struct PinnedChatDrag {
     pub(super) chat_id: ChatId,
-    pub(super) archived: bool,
+    pub(super) list: ChatList,
 }
 
 impl Render for PinnedChatDrag {

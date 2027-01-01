@@ -107,6 +107,7 @@ impl OxiApp {
                 ))
                 .description(tr(keys::Q_OPS_THIS_CANT_BE_UNDONE))
                 .ok_text(tr(keys::GROUP_INVITE_CONTEXT_DELETE))
+                .ok_variant(ButtonVariant::Danger)
                 .cancel_text(tr(keys::CANCEL))
                 .show_cancel(true)
                 .on_ok(move |_, _, cx| {

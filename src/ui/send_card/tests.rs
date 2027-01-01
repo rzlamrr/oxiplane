@@ -714,10 +714,11 @@ fn a_photo_takes_another_photos_place_but_never_a_files(cx: &mut TestAppContext)
         names(&app, vcx),
         ["demo-thumb.png", "demo-notes.txt", "demo-clip-12s.mp4"]
     );
+    // The file between them keeps its place.
     drag(vcx, "send-card-tile-0", "send-card-tile-2");
     assert_eq!(
         names(&app, vcx),
-        ["demo-notes.txt", "demo-clip-12s.mp4", "demo-thumb.png"]
+        ["demo-clip-12s.mp4", "demo-notes.txt", "demo-thumb.png"]
     );
 }
 

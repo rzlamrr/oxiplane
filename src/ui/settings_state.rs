@@ -248,6 +248,8 @@ pub(crate) struct PreferencesUi {
     /// bar's toast are the screen's (`OnScreen::translate`).
     pub(super) translate: super::translate_ui::TranslateUi,
     pub(super) update_state: oxi::updater::UpdateState,
+    /// "Update automatically" (`update_prefs.json`).
+    pub(super) updates: oxi::settings::UpdatePrefs,
     /// The timer of the next release recheck (`updates.rs`).
     pub(super) update_recheck: Option<Task<()>>,
     /// The What's New window and the release notes it shows.
@@ -296,6 +298,7 @@ impl PreferencesUi {
             } else {
                 oxi::updater::UpdateState::Idle
             },
+            updates: oxi::settings::load_update_prefs(&OxiApp::appearance_paths()),
             update_recheck: None,
             whats_new: Default::default(),
             advanced: super::advanced_state::AdvancedUi::new(cx, demo.is_none()),

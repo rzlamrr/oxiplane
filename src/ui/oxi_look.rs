@@ -92,9 +92,15 @@ pub(in crate::ui) fn apply(cx: &App) {
     });
 }
 
-/// The family code is drawn in.
+/// The family chosen for code, if any. `message_text::code_look::font` says
+/// what code is drawn in.
+pub(in crate::ui) fn chosen_mono_font() -> Option<SharedString> {
+    texts().mono_font
+}
+
+/// The family code is drawn in where no style has a say.
 pub(in crate::ui) fn mono_font() -> SharedString {
-    texts().mono_font.unwrap_or(DEFAULT_MONO_FONT.into())
+    chosen_mono_font().unwrap_or(DEFAULT_MONO_FONT.into())
 }
 
 /// The corner radius of an avatar `size` wide.

@@ -40,7 +40,12 @@
 "qll_people_back_to_topics" = "Назад к темам";
 "qll_people_background" = "Фон {index_1}";
 "qll_people_ban" = "Заблокировать";
+"qll_people_ban_senders" = "Заблокировать выбранных отправителей";
 "qll_people_banned_until" = "Заблокирован до";
+"qll_people_batch_banned" = "Заблокированы: {names}";
+"qll_people_batch_not_banned" = "Не удалось заблокировать: {names}";
+"qll_people_batch_not_restricted" = "Не удалось ограничить: {names}";
+"qll_people_batch_restricted" = "Ограничены: {names}";
 "qll_people_bio_copied_to_clipboard" = "Био скопировано в буфер обмена";
 "qll_people_birthday" = "День рождения";
 "qll_people_birthday_removed" = "День рождения удалён";
@@ -141,6 +146,12 @@
 "qll_people_could_not_update_community_permissions" = "Не удалось обновить разрешения сообщества";
 "qll_people_could_not_update_member_status" = "Не удалось обновить статус участника";
 "qll_people_could_not_update_permissions" = "Не удалось обновить разрешения";
+"qll_people_couldnt_load_permissions" = "Не удалось загрузить текущие разрешения: {reason}";
+"qll_people_delete_all_from_senders" = "Удалить всё от выбранных отправителей";
+"qll_people_loading_permissions" = "Загрузка текущих разрешений…";
+"qll_people_member_badge_restricted" = "ограничен";
+"qll_people_mute_everything" = "Запретить всё";
+"qll_people_mute_everything_about" = "Текст, медиа, стикеры и GIF, опросы, предпросмотр ссылок и реакции.";
 "qll_people_permissions_partial" = "Часть изменений сохранена, но не удалось изменить {part}";
 "qll_people_permissions_part_slow_mode" = "медленный режим";
 "qll_people_permissions_part_boosts" = "бусты, необходимые для обхода ограничений";
@@ -400,6 +411,7 @@
 "qll_people_restarting_bot" = "Перезапуск бота…";
 "qll_people_restrict" = "Ограничить";
 "qll_people_restrict_members" = "Ограничивать участников";
+"qll_people_restrict_upgrades_the_group" = "Ограничение участника превратит эту группу в супергруппу. Это нельзя отменить.";
 "qll_people_restricted_until" = "Ограничен до";
 "qll_people_retake" = "Переснять";
 "qll_people_retry" = "Повторить";
@@ -426,6 +438,7 @@
 "qll_people_send_video_notes" = "Отправлять видеозаметки";
 "qll_people_send_videos" = "Отправлять видео";
 "qll_people_send_voice_notes" = "Отправлять голосовые заметки";
+"qll_people_senders" = "Выбрано отправителей: {count}";
 "qll_people_set_username" = "Задать имя пользователя";
 "qll_people_share_contact" = "Поделиться контактом";
 "qll_people_sharon" = "Шарон";
@@ -443,6 +456,7 @@
 "qll_people_subscribers_can_use_any_emoji" = "Подписчики могут использовать любые эмодзи как реакции на публикации.";
 "qll_people_subscribers_can_use_only_certain" = "Подписчики могут использовать только определённые одобренные эмодзи как реакции на публикации.";
 "qll_people_subscribers_cant_add_any_reactions" = "Подписчики не могут добавлять реакции на публикации.";
+"qll_people_switch_a_permission_off_first" = "Ничего не будет ограничено. Сначала отключите какое-нибудь разрешение.";
 "qll_people_switch_this_on_to_let" = "Включите, чтобы подписчики могли реагировать на публикации звёздами Telegram.";
 "qll_people_tag" = "Тег {name}";
 "qll_people_tag_2" = "Тег";
@@ -493,7 +507,10 @@
 "qll_people_unpin" = "Открепить";
 "qll_people_updating_community_permissions" = "Обновление разрешений сообщества…";
 "qll_people_upgrade" = "Обновить";
+"qll_people_upgrade_and_restrict" = "Преобразовать и ограничить";
+"qll_people_upgrade_failed" = "Не удалось преобразовать группу: {reason}. Больше ничего не изменено.";
 "qll_people_upgrade_to_supergroup" = "Обновить до супергруппы";
+"qll_people_upgraded_but_not_restricted" = "Группа стала супергруппой, но ограничение отклонено: {reason}";
 "qll_people_use_an_emoji" = "Использовать эмодзи…";
 "qll_people_use_an_emoji_or_sticker" = "Используйте эмодзи или стикер как фото";
 "qll_people_user" = "Пользователь {user_id}";

@@ -760,7 +760,7 @@ impl OxiApp {
 
     pub(super) fn remove_attachment(&mut self, index: usize, cx: &mut Context<Self>) {
         let Some(removed) = self
-            .update_pending_attachments(|tray| (index < tray.len()).then(|| tray.remove(index)))
+            .update_pending_attachments(|tray| tray.try_remove(index))
             .flatten()
         else {
             return;

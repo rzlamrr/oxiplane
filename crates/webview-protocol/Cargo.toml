@@ -2,7 +2,7 @@
 name = "oxi-webview-protocol"
 version = "0.1.0"
 edition = "2024"
-rust-version = "1.100"
+rust-version = "1.101"
 license = "MIT"
 description = "Wire types between Oxiplane and its mini-app web view helper process (oxi-webview)"
 repository = "https://github.com/rzlamrr/oxiplane"

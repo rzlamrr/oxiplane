@@ -3,6 +3,7 @@
 use super::*;
 use crate::ui::chat_list::pictures::ListForm;
 use crate::ui::chat_list_keys::ListRow;
+use oxi::style::{AlbumLabel, AlbumLine};
 use std::rc::Rc;
 
 /// What the chat rows need to draw folder tag chips: built once per list
@@ -86,16 +87,10 @@ impl OxiApp {
                 // archive has its own pinned set.
                 // (Pinned flag first: looking for a second pinned chat walks
                 // the chats, so only pinned rows pay for it.)
-                let pinned = if archived {
-                    chat.archive_is_pinned()
-                } else {
-                    chat.is_pinned()
-                };
-                let draggable = pinned
-                    && self.pinned_list_shown(archived)
-                    && self
-                        .session()
-                        .is_some_and(|s| s.has_two_pinned_chats(archived));
+                let list = row_input::row_pin_list(archived, self.chat_list.view.folder());
+                let draggable = chat.is_pinned_in(list)
+                    && self.pinned_list_shown(list)
+                    && self.session().is_some_and(|s| s.has_two_pinned_chats(list));
                 // The activity indicator is clock-driven: keep ticking while
                 // a visible row shows one (the chat list's animation layer
                 // ticks its own).
@@ -171,14 +166,8 @@ impl OxiApp {
                 .then(|| self.session().and_then(|s| s.chat_story_ring(chat.id.0)))
                 .flatten();
                 let muted_fg = cx.theme().muted_foreground;
-                let video = self.chat_row_userpic(
-                    chat.id,
-                    &chat.kind,
-                    selected,
-                    saved,
-                    self.shape().chat_row_photo,
-                    cx,
-                );
+                let video =
+                    self.chat_row_userpic(&chat.kind, saved, self.shape().chat_row_photo, cx);
                 // Swipe action for this row (none while selecting).
                 let swipe_label = if selecting {
                     oxi::chat_swipe::SwipeLabel::Disabled
@@ -190,10 +179,12 @@ impl OxiApp {
                     (view.offset(chat.id.0, now), view.lift(chat.id.0, now))
                 });
                 let shape = self.shape();
-                let album = match shape.chat_row_album {
-                    oxi::style::AlbumLine::One => None,
-                    oxi::style::AlbumLine::Three => self.session().and_then(|s| s.last_album(chat)),
-                };
+                let several = shape.chat_row_album == AlbumLine::Three;
+                let album = (several || shape.chat_row_album_label == AlbumLabel::Count)
+                    .then(|| self.session().and_then(|s| s.last_album(chat)))
+                    .flatten();
+                let label = oxi::chat_row_words::label(chat, album.as_ref(), &shape);
+                let album = album.filter(|_| several);
                 let row = session_chat_row(
                     ChatRowInput {
                         corners: self.list_row_corners(cx),
@@ -232,6 +223,7 @@ impl OxiApp {
                             None => self.preview_emoji_images(chat, cx),
                         },
                         album,
+                        label,
                         kind_icon: match chat.kind {
                             ChatKind::BasicGroup { .. }
                             | ChatKind::Supergroup {

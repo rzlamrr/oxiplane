@@ -6,6 +6,7 @@ use super::privacy::PrivacyEditorTarget;
 use super::settings_state::SettingsBox;
 use super::settings_window::rows::{link_row, switch_row};
 use super::shell::{DialogKind, OxiShell};
+use crate::ui::settings_window::rows;
 use crate::ui::{status_note::StatusNote, user_error::user_error_for};
 use gpui_kit::component::button::*;
 use gpui_kit::component::checkbox::Checkbox;
@@ -699,40 +700,24 @@ impl OxiApp {
         let session = self.session();
         let settings = session.and_then(|s| s.chat_list.archive_chat_list_settings());
         let loading = session.is_some_and(|s| s.chat_list.archive_settings_loading());
-        let mut section = div().flex().flex_col().gap_1().child(
-            div()
-                .text_sm()
-                .font_semibold()
-                .px_1()
-                .child(tr(keys::SETTINGS_AUTO_ARCHIVE)),
-        );
+        let title = Some(tr(keys::SETTINGS_AUTO_ARCHIVE));
+        let mut section: Vec<AnyElement> = Vec::new();
         let Some(settings) = settings else {
             let note = if loading {
                 tr(keys::Q_PREFS_LOADING)
             } else {
                 tr(keys::Q_PREFS_COULDNT_LOAD_THESE_SETTINGS)
             };
-            return section
-                .child(
-                    self.setting_spot(
-                        &[
-                            "privacy.archive_unknown",
-                            "privacy.archive_unmuted",
-                            "privacy.archive_folders",
-                        ],
-                        div()
-                            .id("archive-privacy-note")
-                            .px_2()
-                            .text_xs()
-                            .text_color(cx.theme().muted_foreground)
-                            .child(note),
-                        cx,
-                    ),
-                )
-                .into_any_element();
+            let note = rows::note(note, cx).id("archive-privacy-note");
+            let ids = &[
+                "privacy.archive_unknown",
+                "privacy.archive_unmuted",
+                "privacy.archive_folders",
+            ];
+            return rows::group(title, [self.setting_spot(ids, note, cx)]).into_any_element();
         };
         let mute_offered = self.archive_mute_offered(&settings);
-        for (index, (title, label, desc)) in ARCHIVE_SETTING_ROWS.iter().enumerate() {
+        for (index, (about, label, desc)) in ARCHIVE_SETTING_ROWS.iter().enumerate() {
             if index == 0 && !mute_offered {
                 continue;
             }
@@ -742,43 +727,18 @@ impl OxiApp {
                 1 => &["privacy.archive_unmuted"],
                 _ => &["privacy.archive_folders"],
             };
-            section = section.child(
-                self.setting_spot(
-                    ids,
-                    div()
-                        .flex()
-                        .flex_col()
-                        .gap_1()
-                        .px_2()
-                        .py_1()
-                        .child(
-                            div()
-                                .min_w_0()
-                                .text_xs()
-                                .text_color(cx.theme().muted_foreground)
-                                .child(tr(*title)),
-                        )
-                        .child(
-                            Switch::new(format!("archive-privacy-{index}"))
-                                .checked(archive_setting_get(&settings, index))
-                                .label(tr(*label))
-                                .accessibility_label(format!("{}: {}", tr(*title), tr(*label)))
-                                .on_click(cx.listener(move |this, &on, _, cx| {
-                                    this.set_archive_setting(index, on, cx);
-                                })),
-                        )
-                        .child(
-                            div()
-                                .min_w_0()
-                                .text_xs()
-                                .text_color(cx.theme().muted_foreground)
-                                .child(tr(*desc)),
-                        ),
-                    cx,
-                ),
-            );
+            let switch = Switch::new(format!("archive-privacy-{index}"))
+                .checked(archive_setting_get(&settings, index))
+                .accessibility_label(format!("{}: {}", tr(*about), tr(*label)))
+                .on_click(cx.listener(move |this, &on, _, cx| {
+                    this.set_archive_setting(index, on, cx);
+                }));
+            let row = div()
+                .child(rows::heading(tr(*about), cx))
+                .child(rows::choice_row(tr(*label), Some(tr(*desc)), switch, cx));
+            section.push(self.setting_spot(ids, row, cx));
         }
-        section.into_any_element()
+        rows::group(title, section).into_any_element()
     }
 }
 

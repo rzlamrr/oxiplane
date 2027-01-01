@@ -49,7 +49,9 @@ impl Session {
                 self.apply_privacy_option(&name, &value);
                 self.users_state.apply_option(&name, &value);
                 // `replies_bot_chat_id` can name a chat that already loaded.
-                self.localize_titles();
+                if name == "replies_bot_chat_id" {
+                    self.localize_titles();
+                }
                 self.communities.apply_option(&name, &value);
                 self.newsfeed.availability.apply_option(&name, &value);
                 self.apply_quick_replies_option(&name, &value);
@@ -243,6 +245,7 @@ impl Session {
             }
             CommonPayload::UpdateDiceEmojis { emojis } => self.sync.set_dice_emojis(emojis),
             CommonPayload::UpdateFreezeState(state) => self.sync.set_freeze(state),
+            CommonPayload::UpdateSimBindingState(state) => self.sync.sim_binding = state,
             CommonPayload::UpdateSpeechRecognitionTrial(trial) => self.sync.set_speech_trial(trial),
             CommonPayload::UpdateAgeVerificationParameters { parameters } => {
                 self.sync.set_age_verification(parameters)

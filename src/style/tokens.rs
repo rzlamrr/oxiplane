@@ -113,8 +113,19 @@ const REPLY_PADDING: Paddings = Paddings {
     left: 10.,
 };
 
+/// The paddings of the pills between messages.
+const SERVICE_PADDING: Paddings = Paddings {
+    top: 2.,
+    right: 12.,
+    bottom: 2.,
+    left: 12.,
+};
+
 /// The Oxiplane version style files came with.
 const FIRST: &str = "2026.1227";
+/// Bots, channels, the chat list's own icons and words, the pills between
+/// messages and a low title bar.
+pub(super) const REST: &str = "later than 2026.1228.7576";
 /// The controls, dialogs and what came with them.
 pub(super) const CONTROLS: &str = "2026.1228.7571";
 /// The press, the shade of a bubble, the movements, the font and the icons. A
@@ -122,6 +133,8 @@ pub(super) const CONTROLS: &str = "2026.1228.7571";
 /// commits), so what is not in one yet names the last release without it, which
 /// stays true.
 pub(super) const MOTION: &str = "after 2026.1228.7571";
+/// What makes messages, files and media look as they do elsewhere.
+pub(super) const MESSAGES: &str = "after 2026.1228.7576";
 
 tokens! {
     /// The finished values of a style for one [`Situation`](super::Situation):
@@ -137,6 +150,9 @@ tokens! {
     /// Height of every window's title bar.
     title_bar_height: f32 = "title_bar.height", length(24., 48.), since FIRST,
         classic 34., 26.; floating 34., 26.;
+    /// The buttons in that bar: as large as `controls.size` has them, which the bar grows to hold, or as high as the bar where it is lower.
+    title_bar_buttons: TitleButtons = "title_bar.buttons", Kind::Choice(TitleButtons::NAMES), since REST,
+        classic TitleButtons::Own, TitleButtons::Own; floating TitleButtons::Own, TitleButtons::Own;
 
     /// Space left and right of everything in the side bar but the chats.
     sidebar_side_padding: f32 = "sidebar.side_padding", length(4., 20.), since FIRST,
@@ -169,6 +185,9 @@ tokens! {
     /// The thin line around profile pictures, here and everywhere.
     avatar_line: Shown = "avatar.line", Kind::Choice(Shown::NAMES), since CONTROLS,
         classic Shown::Shown, Shown::Shown; floating Shown::Shown, Shown::Shown;
+    /// The circle with letters in place of a missing picture, here and everywhere: a soft tint, or a strong color with white letters.
+    avatar_fill: AvatarFill = "avatar.fill", Kind::Choice(AvatarFill::NAMES), since REST,
+        classic AvatarFill::Soft, AvatarFill::Soft; floating AvatarFill::Soft, AvatarFill::Soft;
     /// Space left and right inside a row.
     chat_row_side_padding: f32 = "chat_row.side_padding", length(0., 20.), since FIRST,
         classic 8., 4.; floating 8., 4.;
@@ -220,6 +239,18 @@ tokens! {
     /// An album under the name: the picture of its last message, or up to three pictures and its caption. Oxiplane shows those that came while it was running or are in a chat you opened.
     chat_row_album: AlbumLine = "chat_row.album", Kind::Choice(AlbumLine::NAMES), since CONTROLS,
         classic AlbumLine::One, AlbumLine::One; floating AlbumLine::One, AlbumLine::One;
+    /// What stands for an album without a caption: the word for its last picture, or how many it has, such as 2 photos. Oxiplane counts those that came while it was running or are in a chat you opened.
+    chat_row_album_label: AlbumLabel = "chat_row.album.label", Kind::Choice(AlbumLabel::NAMES), since REST,
+        classic AlbumLabel::One, AlbumLabel::One; floating AlbumLabel::One, AlbumLabel::One;
+    /// What stands for a sticker: its emoji, or the emoji and the word Sticker.
+    chat_row_sticker_label: StickerLabel = "chat_row.sticker.label", Kind::Choice(StickerLabel::NAMES), since REST,
+        classic StickerLabel::Emoji, StickerLabel::Emoji; floating StickerLabel::Emoji, StickerLabel::Emoji;
+    /// An arrow before a last message that was forwarded.
+    chat_row_forward_arrow: Shown = "chat_row.forward.arrow", Kind::Choice(Shown::NAMES), since REST,
+        classic Shown::Hidden, Shown::Hidden; floating Shown::Hidden, Shown::Hidden;
+    /// The icons in the chat list's rows, such as those of groups, channels and bots; as `icon.set` unless the file sets it.
+    chat_list_icon_set: IconSet = "chat_list.icon.set", Kind::Choice(IconSet::NAMES), since REST,
+        classic IconSet::Outlined, IconSet::Outlined; floating IconSet::Outlined, IconSet::Outlined;
     /// Size of the time.
     chat_row_time_size: f32 = "chat_row.time.text.size", length(10., 16.), since FIRST,
         classic 12., 12.; floating 12., 12.;
@@ -418,6 +449,15 @@ tokens! {
     /// Height of a channel's bar with Mute in place of the message field, with the line above it. The bar with Join has the same height.
     channel_bar_height: f32 = "channel_bar.height", length(32., 80.), since FIRST,
         classic 52., 36.; floating 52., 36.;
+    /// The bar under the message field of your own channel that says who you post as. Without it the picture beside the field still chooses that where there is a choice, and Leave Channel is in the channel's menu.
+    channel_bar_posting_as: Shown = "channel_bar.posting_as", Kind::Choice(Shown::NAMES), since REST,
+        classic Shown::Shown, Shown::Shown; floating Shown::Shown, Shown::Shown;
+    /// A bot's keyboard: over the message field, or below it.
+    bot_keyboard_place: KeyboardPlace = "bot_keyboard.place", Kind::Choice(KeyboardPlace::NAMES), since REST,
+        classic KeyboardPlace::AboveField, KeyboardPlace::AboveField; floating KeyboardPlace::AboveField, KeyboardPlace::AboveField;
+    /// Its buttons: as Oxiplane's other buttons, or filled without a line around them.
+    bot_keyboard_fill: ButtonsFill = "bot_keyboard.fill", Kind::Choice(ButtonsFill::NAMES), since REST,
+        classic ButtonsFill::Own, ButtonsFill::Own; floating ButtonsFill::Own, ButtonsFill::Own;
 
     /// Height of the bar with Start, Join, Unblock or Restart in place of the message field, with the line above it; auto is the button with 12 around it. In Compact it is auto unless the file has a value for Compact.
     bottom_bar_height: Option<f32> = "bottom_bar.height", line_height(36., 80.), since FIRST,
@@ -454,24 +494,57 @@ tokens! {
     /// Size of the time in a bubble and of what stands beside it.
     message_time_size: f32 = "message.time.text.size", length(10., 16.), since FIRST,
         classic 12., 12.; floating 12., 12.;
-    /// Color of the time in a bubble and of what stands beside it. Where a color of the theme could not be read on a bubble it is made darker or lighter.
+    /// Color of the time in a bubble and of what stands beside it. Where a color of the theme could not be read on a bubble it is made darker or lighter. `muted` is a soft tint of the bubble, such as a light blue on a blue one and grey on a light one.
     message_time_color: MetaColor = "message.time.color", Kind::Choice(MetaColor::NAMES), since CONTROLS,
         classic MetaColor::Quiet, MetaColor::Quiet; floating MetaColor::Quiet, MetaColor::Quiet;
+    /// The same in outgoing bubbles alone; as `message.time.color` unless the file sets it.
+    message_time_outgoing_color: MetaColor = "message.time.color.outgoing", Kind::Choice(MetaColor::NAMES), since MESSAGES,
+        classic MetaColor::Quiet, MetaColor::Quiet; floating MetaColor::Quiet, MetaColor::Quiet;
+    /// The same in incoming bubbles alone; as `message.time.color` unless the file sets it.
+    message_time_incoming_color: MetaColor = "message.time.color.incoming", Kind::Choice(MetaColor::NAMES), since MESSAGES,
+        classic MetaColor::Quiet, MetaColor::Quiet; floating MetaColor::Quiet, MetaColor::Quiet;
+    /// Where the time stands under files, music, voice messages and media, and in a post with views or a signature: on a line of its own, or in the free room at the bottom right or on the picture, so that the bubble is lower. A time too wide for that keeps its line.
+    message_time_place: TimeStand = "message.time.place", Kind::Choice(TimeStand::NAMES), since MESSAGES,
+        classic TimeStand::OwnLine, TimeStand::OwnLine; floating TimeStand::OwnLine, TimeStand::OwnLine;
     /// Color of the checks that say a message was sent and read; quiet is the time's own.
     message_checks_color: MetaColor = "message.checks.color", Kind::Choice(MetaColor::NAMES), since CONTROLS,
         classic MetaColor::Quiet, MetaColor::Quiet; floating MetaColor::Quiet, MetaColor::Quiet;
-    /// The time of a photo, video or sticker without a bubble: on it, or beside it.
+    /// The time of a picture, video or sticker without a bubble: on it, or beside its lower end where there is room. `on_hover` draws a photo's or video's only while the pointer or the keyboard is on it; a screen reader has it all the same.
     message_media_time: TimePlace = "message.media.time", Kind::Choice(TimePlace::NAMES), since CONTROLS,
         classic TimePlace::OnPicture, TimePlace::OnPicture; floating TimePlace::OnPicture, TimePlace::OnPicture;
     /// The reactions to a photo or video: under it, or on it where there is room.
     message_media_reactions: ReactionPlace = "message.media.reactions", Kind::Choice(ReactionPlace::NAMES), since CONTROLS,
         classic ReactionPlace::Under, ReactionPlace::Under; floating ReactionPlace::Under, ReactionPlace::Under;
+    /// Pictures and videos in a bubble that has a reply or a forward over them: inside its paddings, or to its edges. It also sets `message.album.edge` unless the file sets that.
+    message_media_edge: AlbumEdge = "message.media.edge", Kind::Choice(AlbumEdge::NAMES), since MESSAGES,
+        classic AlbumEdge::Padded, AlbumEdge::Padded; floating AlbumEdge::Padded, AlbumEdge::Padded;
     /// An album under a reply or a forward: inside the bubble's paddings, or from edge to edge.
     message_album_edge: AlbumEdge = "message.album.edge", Kind::Choice(AlbumEdge::NAMES), since CONTROLS,
         classic AlbumEdge::Padded, AlbumEdge::Padded; floating AlbumEdge::Padded, AlbumEdge::Padded;
+    /// Corners of the pictures of an album where they meet each other; 0 is square.
+    album_inner_corner: f32 = "message.album.inner_corner", length(0., 12.), since MESSAGES,
+        classic 6., 6.; floating 6., 6.;
     /// Code in a message, on a fill of its own or on the bubble.
     message_code_fill: CodeFill = "message.code.fill", Kind::Choice(CodeFill::NAMES), since CONTROLS,
         classic CodeFill::Filled, CodeFill::Filled; floating CodeFill::Filled, CodeFill::Filled;
+    /// Color of inline code. Where it could not be read on what is behind it, it is made darker or lighter.
+    message_code_color: CodeColor = "message.code.color", Kind::Choice(CodeColor::NAMES), since MESSAGES,
+        classic CodeColor::Text, CodeColor::Text; floating CodeColor::Text, CodeColor::Text;
+    /// The font of code in messages, by its name in quotes, one that is installed. "" or a font that is not there is Oxiplane's usual one.
+    message_code_font: FontName = "message.code.font", Kind::Font, since MESSAGES,
+        classic FontName::default(), FontName::default(); floating FontName::default(), FontName::default();
+    /// Color of the text of a code block that its language does not color.
+    message_code_block_color: CodeColor = "message.code_block.color", Kind::Choice(CodeColor::NAMES), since MESSAGES,
+        classic CodeColor::Text, CodeColor::Text; floating CodeColor::Text, CodeColor::Text;
+    /// What is behind a code block; as `message.code.fill` unless the file sets it.
+    message_code_block_fill: CodeFill = "message.code_block.fill", Kind::Choice(CodeFill::NAMES), since MESSAGES,
+        classic CodeFill::Filled, CodeFill::Filled; floating CodeFill::Filled, CodeFill::Filled;
+    /// A line in the accent color at the left of a code block.
+    message_code_block_line: Shown = "message.code_block.line", Kind::Choice(Shown::NAMES), since MESSAGES,
+        classic Shown::Hidden, Shown::Hidden; floating Shown::Hidden, Shown::Hidden;
+    /// The line over a code block: the language where it has one, or always one, with the language or "Copy". A click on it copies.
+    message_code_block_header: CodeHeader = "message.code_block.header", Kind::Choice(CodeHeader::NAMES), since MESSAGES,
+        classic CodeHeader::Language, CodeHeader::Language; floating CodeHeader::Language, CodeHeader::Language;
     /// What is behind a link's preview: one color for all, or a tint of the bubble.
     message_preview_fill: PreviewFill = "message.link_preview.fill", Kind::Choice(PreviewFill::NAMES), since CONTROLS,
         classic PreviewFill::Own, PreviewFill::Own; floating PreviewFill::Own, PreviewFill::Own;
@@ -501,6 +574,46 @@ tokens! {
     bubble_tail_height: f32 = "bubble.tail.height", length(4., 20.), since FIRST,
         classic 10., 10.; floating 10., 10.;
 
+    /// A picture sent as a file: framed like a photo, or a file's row with a small picture.
+    file_picture: FilePicture = "message.file.picture", Kind::Choice(FilePicture::NAMES), since MESSAGES,
+        classic FilePicture::Photo, FilePicture::Photo; floating FilePicture::Photo, FilePicture::Photo;
+    /// Size of a file's name and a song's title; auto is Oxiplane's own.
+    file_name_size: Option<f32> = "message.file.name.text.size", line_height(10., 18.), since MESSAGES,
+        classic None, None; floating None, None;
+    /// Where a file name too long for its row is shortened.
+    file_name_shorten: Shorten = "message.file.name.shorten", Kind::Choice(Shorten::NAMES), since MESSAGES,
+        classic Shorten::End, Shorten::End; floating Shorten::End, Shorten::End;
+    /// Size of the line under it: size, length or progress; auto is Oxiplane's own.
+    file_status_size: Option<f32> = "message.file.status.text.size", line_height(10., 16.), since MESSAGES,
+        classic None, None; floating None, None;
+    /// Space between the circle or picture of a file, music or voice message and its text; auto is Oxiplane's own.
+    file_gap: Option<f32> = "message.file.gap", line_height(4., 20.), since MESSAGES,
+        classic None, None; floating None, None;
+    /// Space above such a row in its bubble; auto is Oxiplane's own.
+    file_top_padding: Option<f32> = "message.file.top_padding", line_height(0., 12.), since MESSAGES,
+        classic None, None; floating None, None;
+    /// The file's type and "Show in folder" under its name. Without them both are in the message's menu and the viewer.
+    file_details: Shown = "message.file.details", Kind::Choice(Shown::NAMES), since MESSAGES,
+        classic Shown::Shown, Shown::Shown; floating Shown::Shown, Shown::Shown;
+    /// The file size under a song or a voice message, beside its length.
+    audio_file_size: Shown = "message.audio.file_size", Kind::Choice(Shown::NAMES), since MESSAGES,
+        classic Shown::Hidden, Shown::Hidden; floating Shown::Hidden, Shown::Hidden;
+    /// "Forwarded from" and the name: muted with the name in its own color, or both in the accent.
+    forward_color: ForwardColor = "message.forward.color", Kind::Choice(ForwardColor::NAMES), since MESSAGES,
+        classic ForwardColor::Name, ForwardColor::Name; floating ForwardColor::Name, ForwardColor::Name;
+    /// Size of that line's text; auto is Oxiplane's own.
+    forward_text_size: Option<f32> = "message.forward.text.size", line_height(10., 18.), since MESSAGES,
+        classic None, None; floating None, None;
+    /// A small picture of who it is from before the name.
+    forward_photo: Shown = "message.forward.photo", Kind::Choice(Shown::NAMES), since MESSAGES,
+        classic Shown::Hidden, Shown::Hidden; floating Shown::Hidden, Shown::Hidden;
+    /// In Saved Messages, a message forwarded from someone else has their name and picture, as in a group.
+    forward_saved_sender: Shown = "message.saved.sender", Kind::Choice(Shown::NAMES), since MESSAGES,
+        classic Shown::Hidden, Shown::Hidden; floating Shown::Hidden, Shown::Hidden;
+
+    /// Where a sticker's reply stands: over it, or beside it where there is room.
+    reply_sticker: ReplyPlace = "reply.sticker.place", Kind::Choice(ReplyPlace::NAMES), since MESSAGES,
+        classic ReplyPlace::Above, ReplyPlace::Above; floating ReplyPlace::Above, ReplyPlace::Above;
     /// Width of the line at the left of a reply's strip.
     reply_line_width: f32 = "reply.line.width", length(1., 6.), since FIRST,
         classic 2., 2.; floating 2., 2.;
@@ -513,6 +626,41 @@ tokens! {
     /// Size of the name and the text in a reply's strip.
     reply_text_size: f32 = "reply.text.size", length(10., 18.), since FIRST,
         classic 14., 14.; floating 14., 14.;
+
+    /// The buttons under a bot's message: in its bubble, or below it, where the time stays in the bubble.
+    message_buttons_place: ButtonsPlace = "message.buttons.place", Kind::Choice(ButtonsPlace::NAMES), since REST,
+        classic ButtonsPlace::InBubble, ButtonsPlace::InBubble; floating ButtonsPlace::InBubble, ButtonsPlace::InBubble;
+    /// The buttons of one row: each as wide as its text needs, or all the same.
+    message_buttons_width: ButtonsWidth = "message.buttons.width", Kind::Choice(ButtonsWidth::NAMES), since REST,
+        classic ButtonsWidth::ByText, ButtonsWidth::ByText; floating ButtonsWidth::ByText, ButtonsWidth::ByText;
+    /// These buttons: as Oxiplane's other buttons, or filled without a line around them. A color a bot gives a button stays.
+    message_buttons_fill: ButtonsFill = "message.buttons.fill", Kind::Choice(ButtonsFill::NAMES), since REST,
+        classic ButtonsFill::Own, ButtonsFill::Own; floating ButtonsFill::Own, ButtonsFill::Own;
+    /// Your own posts in a channel: as your messages elsewhere, or at the left like the posts of others.
+    channel_post_own: OwnPost = "channel_post.own", Kind::Choice(OwnPost::NAMES), since REST,
+        classic OwnPost::Outgoing, OwnPost::Outgoing; floating OwnPost::Outgoing, OwnPost::Outgoing;
+    /// The channel's name in the first of its posts that follow each other. Your own have it where they look like the others.
+    channel_post_name: Shown = "channel_post.name", Kind::Choice(Shown::NAMES), since REST,
+        classic Shown::Hidden, Shown::Hidden; floating Shown::Hidden, Shown::Hidden;
+    /// The 0 beside the star under a post nobody gave stars yet.
+    reaction_star_zero: Shown = "reaction.star.zero", Kind::Choice(Shown::NAMES), since REST,
+        classic Shown::Shown, Shown::Shown; floating Shown::Shown, Shown::Shown;
+
+    /// Size of the text in the pills between messages: dates and notices such as who joined.
+    service_text_size: f32 = "service.text.size", length(10., 16.), since REST,
+        classic 12., 12.; floating 12., 12.;
+    /// Weight of that text; 400 is regular, 500 medium, 600 semibold.
+    service_text_weight: f32 = "service.text.weight", Kind::Weight, since REST,
+        classic 500., 500.; floating 500., 500.;
+    /// From the edge of such a pill to its text.
+    service_padding: Paddings = "service.padding", Kind::Paddings(limits(0., 24.)), since REST,
+        classic SERVICE_PADDING, SERVICE_PADDING; floating SERVICE_PADDING, SERVICE_PADDING;
+    /// Corners of these pills; auto is round for dates and 12 for notices, round makes the ends of a pill with one line half circles.
+    service_corner: Corner = "service.corner", corner(0., 24.), since REST,
+        classic Corner::Auto, Corner::Auto; floating Corner::Auto, Corner::Auto;
+    /// What is behind that text: the theme's fill in the tone of the wallpaper, or a grey without it.
+    service_fill: ServiceFill = "service.fill", Kind::Choice(ServiceFill::NAMES), since REST,
+        classic ServiceFill::Own, ServiceFill::Own; floating ServiceFill::Own, ServiceFill::Own;
 
     /// Under a message bubble: nothing, or a soft line below it. High contrast has none.
     bubble_shadow: BubbleShade = "bubble.shadow", Kind::Choice(BubbleShade::NAMES), since MOTION,
@@ -551,6 +699,15 @@ tokens! {
     /// Space above and below a dividing line.
     menu_divider_gap: f32 = "menu.divider.gap", length(0., 16.), since FIRST,
         classic 4., 4.; floating 4., 4.;
+    /// Color of the icons in these menus: the text's, or a muted one.
+    menu_icon_color: MenuIcons = "menu.icon.color", Kind::Choice(MenuIcons::NAMES), since REST,
+        classic MenuIcons::Text, MenuIcons::Text; floating MenuIcons::Text, MenuIcons::Text;
+    /// Color of Delete in a message's menu: red, or as the other rows.
+    menu_delete_color: MenuDelete = "menu.delete.color", Kind::Choice(MenuDelete::NAMES), since REST,
+        classic MenuDelete::Danger, MenuDelete::Danger; floating MenuDelete::Danger, MenuDelete::Danger;
+    /// What stands over the date in a message's menu: a thin line, or a wide band from edge to edge.
+    menu_date_divider: MenuBand = "menu.date.divider", Kind::Choice(MenuBand::NAMES), since REST,
+        classic MenuBand::Line, MenuBand::Line; floating MenuBand::Line, MenuBand::Line;
     /// How the menus of messages, chats and links open, and the lists of choices: rising a little, growing out of their corner, or at once.
     menu_opening: MenuOpening = "menu.opening", Kind::Choice(MenuOpening::NAMES), since MOTION,
         classic MenuOpening::Rise, MenuOpening::Rise; floating MenuOpening::Pop, MenuOpening::Pop;

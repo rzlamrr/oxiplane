@@ -338,12 +338,19 @@ gpui_kit::assets::icon_assets!(
 #[derive(Clone, Copy, Default)]
 pub(crate) struct OxiAssets;
 
+/// An outlined icon under another path, which stays outlined while the app's
+/// icons are the filled ones (`ui::style_look::row_icon`).
+pub(crate) const OUTLINED: &str = "icons/outlined/";
+
 impl gpui_kit::gpui::AssetSource for OxiAssets {
     fn load(&self, path: &str) -> gpui_kit::gpui::Result<Option<std::borrow::Cow<'static, [u8]>>> {
         // The default bundle errors on unknown paths; fall through to the
         // scoped icons instead of propagating.
         if let Some(png) = oxi::app_icon::asset(path) {
             return Ok(Some(std::borrow::Cow::Borrowed(png)));
+        }
+        if let Some(icon) = path.strip_prefix(OUTLINED) {
+            return self.load(&format!("icons/{icon}"));
         }
         if let Some(filled) = oxi::filled_icons::load(path) {
             return Ok(Some(std::borrow::Cow::Owned(filled)));

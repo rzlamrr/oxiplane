@@ -3,7 +3,6 @@
 //! of walking every topic.
 use crate::state::fetch::Fetch;
 use crate::state::*;
-use crate::telegram::envelope::ForumTopicUpdate;
 use crate::telegram::envelope::TopicCursor;
 use std::collections::HashSet;
 
@@ -46,6 +45,21 @@ impl MoreTopics {
             *self = Self::Ready { cursor };
         }
     }
+}
+
+/// What changed about a topic, so that its `getForumTopic` is worth
+/// sending, and what an ask already in flight still owes for it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TopicChange {
+    /// A message arrived or was deleted: the answer on its way may
+    /// predate it.
+    Message,
+    /// The topic was read up to here: an answer that reaches this position
+    /// already counts from it. TDLib sends `updateForumTopic` from inside
+    /// every `getForumTopic`, so asking again for it would never stop.
+    ReadUpTo(i64),
+    /// The topic only has to be listed: the answer on its way lists it.
+    Unlisted,
 }
 
 /// One `getForumTopics` answer.
@@ -121,12 +135,13 @@ impl TopicList {
 pub struct ForumTopicsMap {
     lists: HashMap<i64, Fetch<TopicList>>,
     unread: HashMap<i64, i32>,
-    /// Topics that changed while their `getForumTopic` was out: the answer
-    /// may predate the change, so they are asked once more.
-    owed: HashSet<(i64, i32)>,
-    /// The last `updateForumTopic` of each topic. TDLib sends one with
-    /// every `getForumTopic` answer, so a repeat must not ask again.
-    seen: HashMap<(i64, i32), ForumTopicUpdate>,
+    /// Topics that changed while their `getForumTopic` was out, and whose
+    /// answer may predate the change: asked once more. Only
+    /// [`TopicChange::Message`] and [`TopicChange::ReadUpTo`] are held.
+    owed: HashMap<(i64, i32), TopicChange>,
+    /// Forums whose first page the sweep dropped, until the driver queues
+    /// them again ([`ForumTopicsMap::take_lost`]).
+    lost: Vec<i64>,
 }
 
 impl ForumTopicsMap {
@@ -242,6 +257,25 @@ impl ForumTopicsMap {
         }
     }
 
+    /// The sweep dropped `request`: a forum whose first page it was keeps
+    /// what it holds and wants a fetch again. A later page is left to the
+    /// refusal that follows, and its Retry.
+    pub fn lost_first_page(&mut self, chat_id: i64, request: RequestId) {
+        if self
+            .lists
+            .get(&chat_id)
+            .is_some_and(|list| list.waits_for(request))
+        {
+            self.outdate(chat_id);
+            self.lost.push(chat_id);
+        }
+    }
+
+    /// The forums [`Self::lost_first_page`] recorded, once.
+    pub fn take_lost(&mut self) -> Vec<i64> {
+        std::mem::take(&mut self.lost)
+    }
+
     /// A first page is owed: never asked, or outdated by a change.
     pub fn wants_fetch(&self, chat_id: i64) -> bool {
         self.lists.get(&chat_id).is_none_or(Fetch::wants_fetch)
@@ -321,6 +355,7 @@ impl ForumTopicsMap {
         };
         let held = list.topics.len();
         list.topics.retain(|t| t.forum_topic_id != forum_topic_id);
+        self.owed.remove(&(chat_id, forum_topic_id));
         if list.topics.len() < held {
             list.total = list.total.saturating_sub(1);
             let unread = counted_unread(&list.topics);
@@ -354,15 +389,15 @@ impl ForumTopicsMap {
 
     /// Forget `chat_id`'s list, asked or not: the chat list asks again.
     pub fn remove(&mut self, chat_id: &i64) {
-        self.owed.retain(|(chat, _)| chat != chat_id);
-        self.seen.retain(|(chat, _), _| chat != chat_id);
+        self.owed.retain(|(chat, _), _| chat != chat_id);
+        self.lost.retain(|chat| chat != chat_id);
         self.unread.remove(chat_id);
         self.lists.remove(chat_id);
     }
 
     pub fn clear(&mut self) {
         self.owed.clear();
-        self.seen.clear();
+        self.lost.clear();
         self.unread.clear();
         self.lists.clear();
     }
@@ -402,27 +437,32 @@ impl ForumTopicsMap {
         .flatten()
     }
 
-    /// Remember `update`; `true` when it says something the last one of
-    /// its topic did not.
-    pub fn note_update(&mut self, update: &ForumTopicUpdate) -> bool {
-        let key = (update.chat_id, update.forum_topic_id);
-        self.seen.insert(key, update.clone()).as_ref() != Some(update)
-    }
-
-    /// Messages of `chat_id` are gone, which `updateForumTopic` does not
-    /// say (it has no unread count): the next one of each topic asks again.
-    pub fn forget_updates(&mut self, chat_id: i64) {
-        self.seen.retain(|(chat, _), _| *chat != chat_id);
-    }
-
     /// A topic changed while the ask for it was out.
-    pub fn owe_refresh(&mut self, chat_id: i64, forum_topic_id: i32) {
-        self.owed.insert((chat_id, forum_topic_id));
+    pub fn owe_refresh(&mut self, chat_id: i64, forum_topic_id: i32, change: TopicChange) {
+        if change == TopicChange::Unlisted {
+            return;
+        }
+        let owed = self.owed.entry((chat_id, forum_topic_id)).or_insert(change);
+        *owed = match (*owed, change) {
+            (TopicChange::ReadUpTo(held), TopicChange::ReadUpTo(read)) => {
+                TopicChange::ReadUpTo(held.max(read))
+            }
+            _ => TopicChange::Message,
+        };
+    }
+
+    /// The `getForumTopic` answer reads the topic up to `read`: a read
+    /// position it reaches is no longer owed.
+    pub fn answer_read_up_to(&mut self, chat_id: i64, forum_topic_id: i32, read: i64) {
+        let key = (chat_id, forum_topic_id);
+        if matches!(self.owed.get(&key), Some(TopicChange::ReadUpTo(owed)) if *owed <= read) {
+            self.owed.remove(&key);
+        }
     }
 
     /// The topics to be asked again.
     pub fn owed(&self) -> Vec<(i64, i32)> {
-        self.owed.iter().copied().collect()
+        self.owed.keys().copied().collect()
     }
 
     pub fn settle_owed(&mut self, chat_id: i64, forum_topic_id: i32) {

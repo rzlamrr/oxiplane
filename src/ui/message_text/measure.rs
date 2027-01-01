@@ -93,15 +93,17 @@ pub(in crate::ui) fn measure_rich_text(
         if run.style.pre {
             let code = run.text.trim_end_matches('\n');
             let mut mono = style.clone();
-            mono.font_family = crate::ui::oxi_look::mono_font();
-            let inner = wrap - (BLOCK_INSET_X_REM + PRE_COPY_REM) * rem;
+            mono.font_family = super::code_look::font();
+            let inner =
+                wrap - (BLOCK_INSET_X_REM + PRE_COPY_REM) * rem - super::code_look::line_width();
             let (lines, _) = shape_lines(code, font, &[mono.to_run(code.len())], inner, window);
             let language = run
                 .style
                 .language
                 .as_ref()
                 .is_some_and(|language| !language.trim().is_empty());
-            let label = if language { line_h * 0.8 } else { 0. };
+            let header = language || super::code_look::header_always();
+            let label = if header { line_h * 0.8 } else { 0. };
             size.height += lines as f32 * line_h + BLOCK_INSET_Y_REM * rem + label;
             size.width = wrap;
             index += 1;
@@ -165,18 +167,7 @@ fn paragraph_runs(paragraph: &ParagraphText, style: &TextStyle) -> Vec<gpui_kit:
     if at < text.len() {
         runs.push(style.to_run(text.len() - at));
     }
-    let mut offset = 0;
-    for run in &mut runs {
-        let span = offset..offset + run.len;
-        if let Some((_, family)) = paragraph
-            .mono
-            .iter()
-            .find(|(range, _)| range.start <= span.start && span.end <= range.end)
-        {
-            run.font.family = family.clone();
-        }
-        offset = span.end;
-    }
+    StyledText::apply_font_family_overrides(&mut runs, &paragraph.mono);
     runs
 }
 
@@ -260,5 +251,41 @@ mod tests {
             runs.last().map(|run| run.font.family.clone()),
             Some(crate::ui::oxi_look::mono_font())
         );
+    }
+
+    /// Code drawn on the bubble itself carries no color, weight or fill, so
+    /// no highlight of its own: it is the monospace font all the same,
+    /// wherever it stands in the text.
+    #[test]
+    fn code_without_a_highlight_is_still_monospace() {
+        let entities = [TextEntity {
+            utf8_start: 5,
+            utf8_end: 9,
+            kind: TextEntityKind::Code,
+        }];
+        let runs = styled_runs("says code now", &entities);
+        let mut paragraph = paragraph_text(
+            &runs,
+            0,
+            (1, 1),
+            true,
+            &Default::default(),
+            &HashMap::new(),
+            &HashMap::new(),
+        );
+        paragraph.highlights.clear();
+        let shaped = paragraph_runs(&paragraph, &TextStyle::default());
+        let mut at = 0;
+        let mono: Vec<_> = shaped
+            .iter()
+            .filter_map(|run| {
+                let start = at;
+                at += run.len;
+                (run.font.family == crate::ui::oxi_look::mono_font()).then_some(start..at)
+            })
+            .collect();
+        assert_eq!(mono.len(), 1);
+        assert_eq!(mono.first(), Some(&(5..9)));
+        assert_eq!(at, paragraph.text.len());
     }
 }

@@ -11,6 +11,7 @@ use super::motion::{self, CheckOf};
 use super::select_check;
 use crate::ui::status_note::StatusNote;
 use crate::ui::vanish::Deletion;
+use gpui_kit::component::button::ButtonVariant;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
@@ -93,20 +94,26 @@ impl OxiApp {
 
     /// Picked-progress (`0..=1`) of one check, moving for a few frames
     /// after `selected` flips.
-    fn check_progress(&self, chat_id: ChatId, check: CheckOf, selected: bool) -> f32 {
+    fn check_progress(
+        &self,
+        chat_id: ChatId,
+        check: CheckOf,
+        selected: bool,
+        cx: &mut Context<Self>,
+    ) -> f32 {
         // A re-entrant frame shows the settled state.
-        self.frame.motion.selection.try_borrow_mut().map_or(
-            if selected { 1. } else { 0. },
+        let (value, moving) = self.frame.motion.selection.try_borrow_mut().map_or(
+            (if selected { 1. } else { 0. }, false),
             |mut fx| {
-                fx.check(
-                    chat_id.0,
-                    check,
-                    selected,
-                    self.selection_animates(),
-                    oxi::clock::Instant::now(),
-                )
+                let now = oxi::clock::Instant::now();
+                let value = fx.check(chat_id.0, check, selected, self.selection_animates(), now);
+                (value, fx.moving(now))
             },
-        )
+        );
+        if moving {
+            self.request_animation_tick(60, cx);
+        }
+        value
     }
 
     /// What the rows of `chat_id` sit on: its wallpaper, else the theme's
@@ -133,7 +140,7 @@ impl OxiApp {
         }
         select_check::Mark {
             mode,
-            picked: self.check_progress(chat_id, CheckOf::Tile(id.0), selected),
+            picked: self.check_progress(chat_id, CheckOf::Tile(id.0), selected, cx),
         }
     }
 
@@ -161,7 +168,7 @@ impl OxiApp {
         if mode <= 0. && !selected {
             return SelectionRow::default();
         }
-        let checked = self.check_progress(chat_id, CheckOf::Row(message_id.0), selected);
+        let checked = self.check_progress(chat_id, CheckOf::Row(message_id.0), selected, cx);
         let interactive = self.selecting_in(chat_id);
         let focused = interactive
             && self
@@ -308,7 +315,7 @@ impl OxiApp {
         let span = self.with_whole_albums(chat_id, span);
         self.add_to_selection(chat_id, span);
         self.set_selection_anchor(message_id);
-        self.chat_ui.focus = A11yFocus::Row(message_id);
+        self.chat_ui.focus.set_focus(A11yFocus::Row(message_id));
         cx.notify();
     }
 
@@ -570,42 +577,81 @@ impl OxiApp {
             trn(keys::Q_CHAT_DO_YOU_WANT_TO_DELETE, ids.len())
         };
         let revoke = std::rc::Rc::new(std::cell::Cell::new(true));
+        // The group moderator's checkboxes, unticked until the admin ticks.
+        let offer = self.selection_offer(chat_id, &ids);
+        let ticks = moderate_selection::SelectionTicks::default();
         let app = cx.entity().downgrade();
         window.open_alert_dialog(cx, move |alert, _, _| {
             let (app, ids, revoke) = (app.clone(), ids.clone(), revoke.clone());
             let account = account.clone();
             let checkbox_state = revoke.clone();
             let label = revoke_label.clone();
+            let (offer, ticks) = (offer.clone(), ticks.clone());
+            let (on_ok_offer, on_ok_ticks) = (offer.clone(), ticks.clone());
             alert
                 .description(question.clone())
-                .when_some(label, |alert, label| {
-                    alert.content(move |content, _, _| {
+                .when(label.is_some() || offer.is_some(), |alert| {
+                    alert.content(move |content, _, cx| {
                         let state = checkbox_state.clone();
-                        content.child(
-                            gpui_kit::component::checkbox::Checkbox::new("delete-selection-revoke")
-                                .label(label.clone())
+                        let mut content = content;
+                        if let Some(label) = label.clone() {
+                            content = content.child(
+                                gpui_kit::component::checkbox::Checkbox::new(
+                                    "delete-selection-revoke",
+                                )
+                                .label(label)
                                 .checked(state.get())
-                                .on_click(move |checked, window, _| {
-                                    state.set(*checked);
-                                    window.refresh();
-                                }),
-                        )
+                                .on_click(
+                                    move |checked, window, _| {
+                                        state.set(*checked);
+                                        window.refresh();
+                                    },
+                                ),
+                            );
+                        }
+                        if let Some(offer) = &offer {
+                            content = content
+                                .child(moderate_selection::selection_checkboxes(offer, &ticks, cx));
+                        }
+                        content
                     })
                 })
                 .ok_text(tr(keys::BOX_DELETE))
+                .ok_variant(ButtonVariant::Danger)
                 .cancel_text(tr(keys::CANCEL))
                 .show_cancel(true)
                 .on_ok(move |_, _, cx| {
                     let revoke = revoke.get();
                     let ids = ids.clone();
+                    let picked = on_ok_offer
+                        .as_ref()
+                        .and_then(|offer| on_ok_ticks.picked(offer));
+                    let mut refused = false;
                     let _ = app.update(cx, |this, cx| {
                         // The box was opened for one account: after a
                         // switch it must not delete in the new one.
-                        if this.session().is_some_and(|s| s.account == account) {
-                            this.delete_selection(chat_id, &ids, revoke, cx);
+                        if this.session().is_none_or(|s| s.account != account) {
+                            return;
                         }
+                        // Reports and "delete all" name the messages, so
+                        // they go out before the delete; a send that fails
+                        // keeps the box open and deletes nothing.
+                        if let (Some((choice, people)), Some(live)) = (&picked, this.live.as_mut())
+                            && live
+                                .driver
+                                .moderate_selection(chat_id, people, *choice)
+                                .is_err()
+                        {
+                            refused = true;
+                            this.set_note(StatusNote::error(tr(
+                                keys::Q_CHAT_COULD_NOT_DELETE_MESSAGES,
+                            )));
+                            cx.notify();
+                            return;
+                        }
+                        this.delete_selection(chat_id, &ids, revoke, cx);
                     });
-                    true
+                    !refused
                 })
         });
     }
@@ -678,6 +724,8 @@ impl OxiApp {
         went_out
     }
 }
+
+mod moderate_selection;
 
 #[cfg(test)]
 #[cfg(feature = "demo-capture")]

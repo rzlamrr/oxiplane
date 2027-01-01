@@ -29,7 +29,7 @@ use oxi::bubble_layout::{
     MediaContext, PHOTO_BUBBLE_MIN_WIDTH, WAVEFORM_BAR, WAVEFORM_MAX, WAVEFORM_MIN,
     WAVEFORM_SAMPLES, WAVEFORM_SKIP, file_max_width, skip_block_width,
 };
-use oxi::style::BubbleSizes;
+use oxi::style::{BubbleSizes, TimeStand};
 
 /// How wide one row's bubble may get in the history it is drawn in
 /// ([`HistoryWidth::bubble_room`]), and whether the row has the plain
@@ -253,9 +253,15 @@ pub(in crate::ui) fn time_width(
     let width = |text: &str| super::text_measure::one_line_width(cx, text, px(sizes.time));
     let drawn = meta.drawn_width(outgoing, width);
     let usual = meta.usual_width(outgoing);
+    let signed = drawn + meta.signature_width(width);
+    // In the corner the signature shares the line too.
+    let beside_text = match sizes.time_stand {
+        TimeStand::OwnLine => drawn,
+        TimeStand::InCorner => signed,
+    };
     TimeWidth {
-        drawn: px(drawn + meta.signature_width(width)),
-        room: px(sizes.time_room(usual, drawn)),
+        drawn: px(signed),
+        room: px(sizes.time_room(usual, beside_text)),
         under_picture: px(sizes.time_room_under_picture(usual, drawn)),
     }
 }
@@ -283,9 +289,13 @@ pub(in crate::ui) fn caption_ends_bubble(tail: CaptionTail) -> bool {
     !tail.above_media && !tail.rows_after && !tail.footer_own_line && !tail.ends_rtl && tail.dated
 }
 
-/// Whether the message has an inline keyboard with a button in it.
+/// Whether the message's bubble holds an inline keyboard with a button in it.
+/// One below the bubble (`message.buttons.place`) counts for nothing in it.
 pub(in crate::ui) fn has_inline_keyboard(message: &HistoryMessage) -> bool {
     use oxi::telegram::envelope::ReplyMarkup;
+    if !crate::ui::style_look::buttons_in_bubble() {
+        return false;
+    }
     message
         .ephemeral
         .as_ref()

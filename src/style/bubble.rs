@@ -3,10 +3,13 @@
 
 use super::value::device_pixels;
 use super::{
-    AlbumEdge, BubbleShade, BubbleTail, CodeFill, Corner, MetaColor, Paddings, PreviewFill,
-    ReactionPlace, RowText, Shape, Shown, SmallCorners, TimePlace,
+    AlbumEdge, BubbleShade, BubbleTail, CodeColor, CodeFill, Corner, ForwardColor, MetaColor,
+    Paddings, PreviewFill, ReactionPlace, ReplyPlace, RowText, Shape, Shown, SmallCorners,
+    TimePlace, TimeStand,
 };
 use crate::density::Density;
+
+use super::{MenuBand, MenuDelete, MenuIcons};
 
 /// The clear line the kit draws around a bubble's content.
 const BORDER: f32 = 1.;
@@ -47,6 +50,17 @@ pub struct ReplySizes {
     pub text: f32,
 }
 
+/// The "Forwarded from" line.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ForwardLook {
+    pub color: ForwardColor,
+    /// `None` is Oxiplane's own.
+    pub text: Option<f32>,
+    pub photo: Shown,
+    /// Saved Messages name and picture who a forward is from.
+    pub saved_sender: Shown,
+}
+
 /// The soft line below a bubble.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct BubbleShadow {
@@ -80,13 +94,25 @@ pub struct BubbleSizes {
     /// Above and below the bubble in its row.
     pub row_padding: f32,
     pub reply: ReplySizes,
-    pub time_color: MetaColor,
+    pub forward: ForwardLook,
+    /// The time's color in an outgoing and in an incoming bubble.
+    pub outgoing_time_color: MetaColor,
+    pub incoming_time_color: MetaColor,
     pub checks_color: MetaColor,
+    pub time_stand: TimeStand,
     /// The time of a picture without a bubble.
     pub media_time: TimePlace,
     pub media_reactions: ReactionPlace,
+    pub media_edge: AlbumEdge,
     pub album_edge: AlbumEdge,
+    pub album_inner_corner: f32,
+    pub sticker_reply: ReplyPlace,
     pub code_fill: CodeFill,
+    pub code_color: CodeColor,
+    pub code_block_fill: CodeFill,
+    pub code_block_color: CodeColor,
+    /// A line at a code block's left.
+    pub code_block_line: Shown,
     pub preview_fill: PreviewFill,
     pub shadow: Option<BubbleShadow>,
     /// Set where the file changes the padding beside the text.
@@ -150,12 +176,27 @@ impl Shape {
                 padding: self.reply_padding,
                 text: self.reply_text_size,
             },
-            time_color: self.message_time_color,
+            outgoing_time_color: self.message_time_outgoing_color,
+            incoming_time_color: self.message_time_incoming_color,
+            forward: ForwardLook {
+                color: self.forward_color,
+                text: self.forward_text_size,
+                photo: self.forward_photo,
+                saved_sender: self.forward_saved_sender,
+            },
             checks_color: self.message_checks_color,
+            time_stand: self.message_time_place,
             media_time: self.message_media_time,
             media_reactions: self.message_media_reactions,
+            media_edge: self.message_media_edge,
             album_edge: self.message_album_edge,
+            album_inner_corner: self.album_inner_corner,
+            sticker_reply: self.reply_sticker,
             code_fill: self.message_code_fill,
+            code_color: self.message_code_color,
+            code_block_fill: self.message_code_block_fill,
+            code_block_color: self.message_code_block_color,
+            code_block_line: self.message_code_block_line,
             preview_fill: self.message_preview_fill,
             shadow: match self.bubble_shadow {
                 BubbleShade::None => None,
@@ -351,6 +392,11 @@ pub struct MenuSizes {
     pub divider_gap: f32,
     /// A line under "Open in new window" in a chat's menu.
     pub line_under_new_window: bool,
+    pub icons: MenuIcons,
+    /// The color of Delete in a message's menu.
+    pub delete: MenuDelete,
+    /// What stands over the date in it.
+    pub over_date: MenuBand,
 }
 
 /// The icon of a menu's row.
@@ -373,6 +419,9 @@ impl Shape {
             text_left: self.menu_row_text_left,
             divider_gap: self.menu_divider_gap,
             line_under_new_window: self.menu_new_window_line == Shown::Shown,
+            icons: self.menu_icon_color,
+            delete: self.menu_delete_color,
+            over_date: self.menu_date_divider,
         }
     }
 }

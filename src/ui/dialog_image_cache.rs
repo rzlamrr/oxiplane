@@ -14,15 +14,17 @@
 //! (`ChatWindowView::images`), which counts that window's frames.
 
 use super::app::OxiApp;
-use super::image_budget::CacheScope;
+use super::image_budget::{BoundedImageCache, CacheScope};
+use super::settings_window::scale;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::*;
 
-/// `dialog`, drawing its surface through the cache of the window it opens
-/// in: the main window's or a chat window's.
-pub(super) fn cover(dialog: Dialog, app: &OxiApp, window: &Window) -> Dialog {
+/// The bounded image cache of `window`: the main window's or a chat
+/// window's. For pictures GPUI draws outside every scope (a dialog, what a
+/// drag carries).
+pub(super) fn of_window(app: &OxiApp, window: &Window) -> Option<Entity<BoundedImageCache>> {
     let id = window.window_handle().window_id();
-    let cache = if app
+    if app
         .main_window
         .handle
         .is_some_and(|main| main.window_id() == id)
@@ -30,13 +32,21 @@ pub(super) fn cover(dialog: Dialog, app: &OxiApp, window: &Window) -> Dialog {
         app.slices.image_cache()
     } else {
         app.windows.image_cache_for(id)
-    };
-    match cache {
-        Some(cache) => {
-            dialog.wrap_surface(move |surface| CacheScope::new(cache, surface).into_any_element())
-        }
-        None => dialog,
     }
+}
+
+/// `dialog`, drawing its surface through the cache of the window it opens
+/// in, and in the text size of Settings (`over_settings`) when it opens over
+/// them.
+pub(super) fn cover(dialog: Dialog, app: &OxiApp, over_settings: bool, window: &Window) -> Dialog {
+    let cache = of_window(app, window);
+    dialog.wrap_surface(move |surface| {
+        let surface = scale::over_settings(surface, over_settings);
+        match cache {
+            Some(cache) => CacheScope::new(cache, surface).into_any_element(),
+            None => surface,
+        }
+    })
 }
 
 #[cfg(test)]

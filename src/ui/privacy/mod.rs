@@ -9,6 +9,8 @@
 use super::app::OxiApp;
 use super::dialogs::GroupConfirmAction;
 use super::dismiss_layer::DismissLayer;
+use super::settings_window::rows;
+use super::settings_window::scale::SettingsScale;
 use crate::ui::scroll_bar::ScrollBarred as _;
 use crate::ui::scroll_load::{load_due, loading_row, scrolled_near_end, watch};
 use crate::ui::status_note::StatusNote;
@@ -16,7 +18,6 @@ use crate::ui::user_error::user_error_for;
 use crate::ui::wide_button::WideButton as _;
 use gpui_kit::TestSupportExt;
 use gpui_kit::component::button::*;
-use gpui_kit::component::switch::Switch;
 use gpui_kit::component::*;
 use gpui_kit::*;
 use oxi::diagnostics::{DiagnosticSink, MemorySink};
@@ -139,16 +140,19 @@ impl OxiApp {
         title: &'static str,
         body: AnyElement,
     ) -> AnyElement {
-        DismissLayer::new(
+        let top = relative(0.1);
+        let layer = DismissLayer::new(
             format!("privacy-overlay-{id}"),
             cx.listener(|this, _, _, cx| this.close_privacy_top(cx)),
         )
+        // Where the kit's dialogs stand, over their backdrop.
         .layer(|layer| {
             layer
                 .flex()
+                .flex_col()
                 .items_center()
-                .justify_center()
-                .bg(rgba(0x000000e6))
+                .bg(cx.theme().overlay)
+                .child(div().flex_none().h(top))
         })
         .content(
             div()
@@ -158,22 +162,26 @@ impl OxiApp {
                 .flex()
                 .flex_col()
                 .gap_2()
-                .px_4()
-                .py_3()
+                .p_4()
                 .rounded_lg()
-                .bg(cx.theme().sidebar)
+                .shadow_lg()
+                .bg(cx.theme().background)
                 .border_1()
                 .border_color(cx.theme().border)
                 .w(px(520.))
                 .max_w(relative(0.9))
-                .max_h(relative(0.85))
+                .max_h(relative(0.8))
                 .overflow_y_scroll()
                 .child(
                     div()
                         .flex()
                         .items_center()
                         .justify_between()
-                        .child(div().font_semibold().child(title))
+                        .child(
+                            crate::ui::shell::dialog_heading(title)
+                                .text_base()
+                                .font_semibold(),
+                        )
                         .child(
                             Button::new(format!("privacy-close-{id}"))
                                 .icon(gpui_kit::assets::IconName::X)
@@ -186,48 +194,34 @@ impl OxiApp {
                                 })),
                         ),
                 )
-                .child(body)
+                // The rows' own room goes to the card's edge, so their
+                // titles line up with the heading.
+                .child(div().mx(rems(-0.75)).child(body))
                 .with_scrollbar(),
-        )
-        .into_any_element()
+        );
+        SettingsScale::new(layer).into_any_element()
     }
 
     /// "Clear saved payment/shipping info" (`parity:bots-payment-clear`):
     /// destructive, with the shared confirm dialog.
     pub(crate) fn privacy_payments_section(&self, cx: &mut Context<Self>) -> AnyElement {
-        div()
-            .flex()
-            .flex_col()
-            .gap_1()
-            .child(
-                div()
-                    .text_sm()
-                    .font_semibold()
-                    .px_1()
-                    .child(tr(keys::Q_PREFS_PAYMENTS)),
-            )
-            .child(
-                self.setting_spot(
-                    &["privacy.clear_payment"],
-                    div().flex().flex_col().gap_1().child(
-                        Button::new("privacy-clear-payment-info")
-                            .small()
-                            .label(tr(keys::Q_PREFS_CLEAR_SAVED_PAYMENT_SHIPPING_INFO))
-                            .custom(super::security::quiet_danger(cx))
-                            .on_click(cx.listener(|this, _, _, cx| {
-                                this.open_group_confirm(GroupConfirmAction::ClearPaymentInfo, cx);
-                            })),
-                    ),
-                    cx,
-                ),
-            )
-            .child(
-                div()
-                    .text_xs()
-                    .text_color(cx.theme().muted_foreground)
-                    .child(tr(keys::Q_PREFS_DELETES_THE_SHIPPING_INFO_AND)),
-            )
-            .into_any_element()
+        let clear = rows::danger_row(
+            "privacy-clear-payment-info",
+            gpui_kit::assets::IconName::Trash,
+            tr(keys::Q_PREFS_CLEAR_SAVED_PAYMENT_SHIPPING_INFO),
+            cx.listener(|this, _, _, cx| {
+                this.open_group_confirm(GroupConfirmAction::ClearPaymentInfo, cx);
+            }),
+            cx,
+        );
+        rows::group(
+            Some(tr(keys::Q_PREFS_PAYMENTS)),
+            [
+                self.setting_spot(&["privacy.clear_payment"], clear, cx),
+                rows::note(tr(keys::Q_PREFS_DELETES_THE_SHIPPING_INFO_AND), cx).into_any_element(),
+            ],
+        )
+        .into_any_element()
     }
 
     /// tdesktop Settings > Privacy > "Suggest frequent contacts": whether
@@ -237,51 +231,19 @@ impl OxiApp {
         let enabled = !self
             .session()
             .is_some_and(|s| s.search.search.top_chats_disabled);
-        div()
-            .flex()
-            .flex_col()
-            .gap_1()
-            .child(
-                div()
-                    .text_sm()
-                    .font_semibold()
-                    .px_1()
-                    .child(tr(keys::Q_PREFS_FREQUENT_CONTACTS)),
-            )
-            .child(
-                self.setting_spot(
-                    &["privacy.frequent_contacts"],
-                    div()
-                        .flex()
-                        .items_center()
-                        .justify_between()
-                        .gap_2()
-                        .px_2()
-                        .child(
-                            div()
-                                .min_w_0()
-                                .text_sm()
-                                .child(tr(keys::Q_PREFS_SUGGEST_FREQUENT_CONTACTS)),
-                        )
-                        .child(
-                            Switch::new("privacy-suggest-frequent-contacts")
-                                .checked(enabled)
-                                .accessibility_label(tr(keys::Q_PREFS_SUGGEST_FREQUENT_CONTACTS))
-                                .on_click(cx.listener(|this, &on: &bool, _, cx| {
-                                    this.set_top_chats_disabled(!on, cx);
-                                })),
-                        ),
-                    cx,
-                ),
-            )
-            .child(
-                div()
-                    .text_xs()
-                    .px_2()
-                    .text_color(cx.theme().muted_foreground)
-                    .child(tr(keys::SETTINGS_TOP_PEERS_ABOUT)),
-            )
-            .into_any_element()
+        let switch = rows::switch_row(
+            "privacy-suggest-frequent-contacts",
+            tr(keys::Q_PREFS_SUGGEST_FREQUENT_CONTACTS),
+            Some(tr(keys::SETTINGS_TOP_PEERS_ABOUT)),
+            enabled,
+            cx.listener(|this, &on: &bool, _, cx| this.set_top_chats_disabled(!on, cx)),
+            cx,
+        );
+        rows::group(
+            Some(tr(keys::Q_PREFS_FREQUENT_CONTACTS)),
+            [self.setting_spot(&["privacy.frequent_contacts"], switch, cx)],
+        )
+        .into_any_element()
     }
 
     /// Slice S3: the blocked-users section (TGX
@@ -296,49 +258,36 @@ impl OxiApp {
         let loading = session.is_some_and(|s| s.settings.blocked_senders.is_loading());
         let error = session.is_some_and(|s| s.settings.blocked_senders.error().is_some());
 
-        let mut section = div().flex().flex_col().gap_1();
-        section = section.child(
-            self.setting_spot(
-                &["privacy.blocked"],
-                div()
-                    .flex()
-                    .items_center()
-                    .justify_between()
-                    .px_1()
-                    .child(
-                        div()
-                            .flex()
-                            .items_center()
-                            .gap_2()
-                            .child(
-                                div()
-                                    .text_sm()
-                                    .font_semibold()
-                                    .child(tr(keys::Q_PREFS_BLOCKED_USERS)),
-                            )
-                            .child(
-                                div()
-                                    .text_xs()
-                                    .text_color(cx.theme().muted_foreground)
-                                    .child(format!("{total}")),
-                            ),
-                    )
-                    .child(
-                        Button::new("privacy-block-add")
-                            .small()
-                            .label(tr(keys::Q_PREFS_BLOCK))
-                            .ghost()
-                            .on_click(cx.listener(|this, _, _, cx| {
-                                this.privacy.layer.open_block_picker();
-                                if let Some(live) = this.live.as_mut() {
-                                    let _ = live.driver.fetch_contacts();
-                                }
-                                cx.notify();
-                            })),
-                    ),
-                cx,
-            ),
+        let title = self.setting_spot(
+            &["privacy.blocked"],
+            div()
+                .flex()
+                .items_center()
+                .justify_between()
+                .child(
+                    div()
+                        .flex()
+                        .items_center()
+                        .gap_2()
+                        .child(tr(keys::Q_PREFS_BLOCKED_USERS))
+                        .child(div().text_sm().child(format!("{total}"))),
+                )
+                .child(
+                    Button::new("privacy-block-add")
+                        .small()
+                        .label(tr(keys::Q_PREFS_BLOCK))
+                        .ghost()
+                        .on_click(cx.listener(|this, _, _, cx| {
+                            this.privacy.layer.open_block_picker();
+                            if let Some(live) = this.live.as_mut() {
+                                let _ = live.driver.fetch_contacts();
+                            }
+                            cx.notify();
+                        })),
+                ),
+            cx,
         );
+        let mut section = div().flex().flex_col().gap_1();
         if let Some(line) = session.and_then(|s| s.settings.block_note.line()) {
             section = section.child(
                 div()
@@ -350,29 +299,11 @@ impl OxiApp {
             );
         }
         if error && list.is_empty() {
-            section = section.child(
-                div()
-                    .text_xs()
-                    .text_color(cx.theme().muted_foreground)
-                    .px_2()
-                    .child(tr(keys::Q_PREFS_COULDNT_LOAD_BLOCKED_USERS)),
-            );
+            section = section.child(rows::note(tr(keys::Q_PREFS_COULDNT_LOAD_BLOCKED_USERS), cx));
         } else if loading && list.is_empty() {
-            section = section.child(
-                div()
-                    .text_xs()
-                    .text_color(cx.theme().muted_foreground)
-                    .px_2()
-                    .child(tr(keys::Q_PREFS_LOADING)),
-            );
+            section = section.child(rows::note(tr(keys::Q_PREFS_LOADING), cx));
         } else if list.is_empty() {
-            section = section.child(
-                div()
-                    .text_xs()
-                    .text_color(cx.theme().muted_foreground)
-                    .px_2()
-                    .child(tr(keys::Q_PREFS_NO_BLOCKED_USERS)),
-            );
+            section = section.child(rows::note(tr(keys::Q_PREFS_NO_BLOCKED_USERS), cx));
         }
         if !list.is_empty() {
             let mut rows = div().flex().flex_col();
@@ -394,7 +325,9 @@ impl OxiApp {
         if self.privacy.layer.block_picker_open() {
             section = section.child(self.block_picker(cx, &list));
         }
-        section.into_any_element()
+        rows::group(None, [section.into_any_element()])
+            .title(title)
+            .into_any_element()
     }
 
     /// The next page of blocked users, once the rows are scrolled near
@@ -440,7 +373,7 @@ impl OxiApp {
             .flex()
             .items_center()
             .justify_between()
-            .px_2()
+            .px_3()
             .py_1()
             .child(div().text_sm().child(name));
         if confirming {
@@ -610,14 +543,7 @@ impl OxiApp {
         };
         let mut body = div().flex().flex_col().gap_1();
         if let PrivacyEditorTarget::Rule(key) = target {
-            body = body.child(
-                div()
-                    .text_xs()
-                    .font_semibold()
-                    .px_1()
-                    .text_color(cx.theme().muted_foreground)
-                    .child(key.header()),
-            );
+            body = body.child(rows::heading(key.header(), cx));
             if let Some(error) = session
                 .and_then(|s| s.settings.privacy.get(&key))
                 .and_then(|st| st.save_error())
@@ -626,7 +552,7 @@ impl OxiApp {
                     div()
                         .id("privacy-save-error")
                         .text_xs()
-                        .px_1()
+                        .px_3()
                         .text_color(super::danger())
                         .child(error.to_string()),
                 );
@@ -671,13 +597,7 @@ impl OxiApp {
                     PrivacyExceptionKind::Never,
                     never,
                 ));
-                body = body.child(
-                    div()
-                        .text_xs()
-                        .px_2()
-                        .text_color(cx.theme().muted_foreground)
-                        .child(key.exceptions_note()),
-                );
+                body = body.child(rows::note(key.exceptions_note(), cx));
                 // TGX `SettingsPrivacyKeyController.needExtraToggle`: the
                 // "Hide read time" toggle shows unless the mode is Everybody
                 // with no never-exceptions.

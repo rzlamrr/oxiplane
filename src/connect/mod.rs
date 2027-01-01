@@ -73,6 +73,7 @@ mod message_menu;
 mod messages;
 mod moderation;
 mod newsfeed;
+mod newsfeed_settings;
 mod oauth;
 mod paid_messages;
 mod paid_reaction;
@@ -127,6 +128,7 @@ mod widgets;
 
 pub use closing::*;
 pub use connect_flow::*;
+pub use core::mode::DriverMode;
 pub use deep_links::detect_deep_link_arg;
 pub use flood_retry::{FLOOD_RETRY_MAX_ATTEMPTS, FLOOD_RETRY_MAX_WAIT};
 pub use group_calls::{LiveDeleteFailed, SelfMuteError};

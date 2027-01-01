@@ -84,7 +84,7 @@ fn all_reactions_at(
 ) -> Bounds<Pixels> {
     // The demo opens with a menu up; Oxiplane's is taller and reaches the
     // point clicked here.
-    vcx.simulate_keystrokes("escape");
+    app.update(vcx, |app, _| app.close_message_menu());
     frames(vcx);
     vcx.simulate_mouse_down(at, MouseButton::Right, Modifiers::default());
     vcx.simulate_mouse_up(at, MouseButton::Right, Modifiers::default());
@@ -150,4 +150,22 @@ fn a_very_tall_message_keeps_the_clicked_part_visible(cx: &mut TestAppContext) {
     assert!(!panel.contains(&click), "{click:?} under {panel:?}");
     assert!(panel.left() >= px(8.) && panel.right() <= px(1292.));
     assert!(panel.top() >= px(8.) && panel.bottom() <= px(892.));
+}
+
+/// From the menu, in every look, the panel leaves the message in sight.
+#[gpui_kit::test]
+fn it_opens_clear_of_the_message_in_every_look(cx: &mut TestAppContext) {
+    let _prefs = crate::ui::appearance::own_appearance_prefs("oxi-selector-looks");
+    let (app, mut vcx) = open(cx);
+    arrive(&app, &mut vcx, false, "See you at the station at nine.");
+    crate::ui::every_look_tests::in_every_look(&app, &mut vcx, 800., |vcx, look| {
+        let message = bubble(vcx);
+        let panel = all_reactions_at(&app, vcx, message.center());
+        assert!(
+            !panel.intersects(&message),
+            "{look:?}: {panel:?} {message:?}"
+        );
+        app.update(vcx, |app, cx| app.close_media_panel(cx));
+        frames(vcx);
+    });
 }

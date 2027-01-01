@@ -3,6 +3,8 @@ use super::*;
 use crate::clock::Instant;
 use std::time::Duration;
 
+mod for_story;
+
 /// How long a sweepable request may stay unanswered before the periodic
 /// sweep drops it (R5). TDLib answers every request (even offline ones
 /// wait for the network), so a minute with a ready connection means the
@@ -128,6 +130,7 @@ impl RequestPurpose {
                 | RequestPurpose::GetSavedMessagesTopicHistory { .. }
                 | RequestPurpose::GetTopicHistory
                 | RequestPurpose::GetTopicHistoryNewer
+                | RequestPurpose::GetForumTopics
                 | RequestPurpose::GetMessageThreadHistory { .. }
                 | RequestPurpose::SearchMessages
                 | RequestPurpose::SearchChatMessages
@@ -180,6 +183,7 @@ impl RequestPurpose {
                     BotsPurpose::GetWidgetPublicData | BotsPurpose::GetBotProfileWidgetPublicData,
                 )
         ) || self.is_style_preview_lookup()
+            || self.is_member_lookup()
     }
 }
 
@@ -465,6 +469,9 @@ pub struct RequestRegistry {
     /// In-flight `DownloadFile` requests per file id, so the
     /// already-downloading check does not scan `pending`.
     downloads: HashMap<i32, u32>,
+    /// In-flight requests per chat id, so chat-scoped lookups skip unrelated
+    /// downloads and global requests.
+    by_chat: HashMap<ChatId, Vec<RequestId>>,
     /// The last requests TDLib refused (`Submit` reads them).
     pub(super) failures: super::submit::Failures,
 }
@@ -513,6 +520,9 @@ impl RequestRegistry {
         if let Some(file_id) = download_file_id(&pending) {
             *self.downloads.entry(file_id).or_default() += 1;
         }
+        if let Some(chat_id) = pending.chat_id {
+            self.by_chat.entry(chat_id).or_default().push(id);
+        }
         self.pending.insert(id.0, pending);
         id
     }
@@ -525,7 +535,23 @@ impl RequestRegistry {
     fn remove(&mut self, key: u64) -> Option<PendingRequest> {
         let pending = self.pending.remove(&key)?;
         self.forget_download(&pending);
+        if let Some(chat_id) = pending.chat_id
+            && let Some(ids) = self.by_chat.get_mut(&chat_id)
+        {
+            ids.retain(|id| *id != pending.id);
+            if ids.is_empty() {
+                self.by_chat.remove(&chat_id);
+            }
+        }
         Some(pending)
+    }
+
+    fn chat_pending(&self, chat_id: ChatId) -> impl Iterator<Item = &PendingRequest> {
+        self.by_chat
+            .get(&chat_id)
+            .into_iter()
+            .flatten()
+            .filter_map(|id| self.pending.get(&id.0))
     }
 
     fn forget_download(&mut self, pending: &PendingRequest) {
@@ -608,11 +634,15 @@ impl RequestRegistry {
         chat_id: ChatId,
         sent: crate::telegram::envelope::ChatPermissions,
     ) {
-        for later in self.pending.values_mut().filter(|p| {
-            p.purpose == RequestPurpose::SetChatPermissions && p.chat_id == Some(chat_id)
-        }) {
-            if let Some(RequestRollback::ChatPermissions { previous, .. }) = &mut later.rollback {
-                *previous = Some(sent);
+        if let Some(ids) = self.by_chat.get(&chat_id) {
+            for id in ids {
+                if let Some(later) = self.pending.get_mut(&id.0)
+                    && later.purpose == RequestPurpose::SetChatPermissions
+                    && let Some(RequestRollback::ChatPermissions { previous, .. }) =
+                        &mut later.rollback
+                {
+                    *previous = Some(sent);
+                }
             }
         }
     }
@@ -663,10 +693,9 @@ impl RequestRegistry {
     /// page of join requests asked before Approve all emptied the list).
     pub(crate) fn take_purpose_for_chat(&mut self, purpose: RequestPurpose, chat_id: ChatId) {
         let keys: Vec<u64> = self
-            .pending
-            .iter()
-            .filter(|(_, req)| req.purpose == purpose && req.chat_id == Some(chat_id))
-            .map(|(key, _)| *key)
+            .chat_pending(chat_id)
+            .filter(|req| req.purpose == purpose)
+            .map(|req| req.id.0)
             .collect();
         for key in keys {
             self.remove(key);
@@ -724,6 +753,7 @@ impl RequestRegistry {
     /// what each one guarded ([`Session::settle_account_requests`]).
     pub(crate) fn drain_all(&mut self) -> Vec<PendingRequest> {
         self.downloads.clear();
+        self.by_chat.clear();
         let mut all: Vec<PendingRequest> = self.pending.drain().map(|(_, p)| p).collect();
         all.sort_by_key(|p| p.id.0);
         all
@@ -759,10 +789,8 @@ impl RequestRegistry {
     /// Whether an edit of this message's media is still out. Only those
     /// edits carry the message (`ConnectDriver::edit_snapshot`).
     pub fn media_edit_pending(&self, chat_id: ChatId, message_id: MessageId) -> bool {
-        self.pending.values().any(|p| {
-            p.purpose == RequestPurpose::EditMessage
-                && p.chat_id == Some(chat_id)
-                && p.around_message_id() == Some(message_id)
+        self.chat_pending(chat_id).any(|p| {
+            p.purpose == RequestPurpose::EditMessage && p.around_message_id() == Some(message_id)
         })
     }
 
@@ -795,9 +823,8 @@ impl RequestRegistry {
         chat_id: ChatId,
         wanted: impl Fn(RequestPurpose) -> bool,
     ) -> Vec<RequestId> {
-        self.pending
-            .values()
-            .filter(|p| p.chat_id == Some(chat_id) && wanted(p.purpose))
+        self.chat_pending(chat_id)
+            .filter(|p| wanted(p.purpose))
             .map(|p| p.id)
             .collect()
     }
@@ -813,9 +840,8 @@ impl RequestRegistry {
         purpose: RequestPurpose,
         chat_id: ChatId,
     ) -> Option<RequestId> {
-        self.pending
-            .values()
-            .find(|p| p.purpose == purpose && p.chat_id == Some(chat_id))
+        self.chat_pending(chat_id)
+            .find(|p| p.purpose == purpose)
             .map(|p| p.id)
     }
 
@@ -837,13 +863,8 @@ impl RequestRegistry {
         chat_id: ChatId,
         message_id: MessageId,
     ) -> Option<RequestId> {
-        self.pending
-            .values()
-            .find(|p| {
-                p.purpose == purpose
-                    && p.chat_id == Some(chat_id)
-                    && p.around_message_id() == Some(message_id)
-            })
+        self.chat_pending(chat_id)
+            .find(|p| p.purpose == purpose && p.around_message_id() == Some(message_id))
             .map(|p| p.id)
     }
 
@@ -883,9 +904,7 @@ impl RequestRegistry {
     }
 
     pub fn has_purpose_for_user(&self, purpose: RequestPurpose, user_id: i64) -> bool {
-        self.pending
-            .values()
-            .any(|p| p.purpose == purpose && p.user_id() == Some(user_id))
+        self.find_for_user(purpose, user_id).is_some()
     }
 
     /// Phase 6: an in-flight request for a purpose/supergroup pair
@@ -905,48 +924,6 @@ impl RequestRegistry {
             .any(|p| p.purpose == purpose && p.community_id() == Some(community_id))
     }
 
-    /// Phase 9.1: an in-flight request for a purpose/chat/story triple
-    /// (`GetStory` prefetch of a chat's stories).
-    pub fn has_purpose_for_story(
-        &self,
-        purpose: RequestPurpose,
-        chat_id: ChatId,
-        story_id: i32,
-    ) -> bool {
-        self.pending.values().any(|p| {
-            p.purpose == purpose && p.chat_id == Some(chat_id) && p.story_id() == Some(story_id)
-        })
-    }
-
-    /// The in-flight request for a purpose/chat/story triple.
-    pub fn request_for_story_in_flight(
-        &self,
-        purpose: RequestPurpose,
-        chat_id: ChatId,
-        story_id: i32,
-    ) -> Option<RequestId> {
-        self.pending
-            .values()
-            .find(|p| {
-                p.purpose == purpose && p.chat_id == Some(chat_id) && p.story_id() == Some(story_id)
-            })
-            .map(|p| p.id)
-    }
-
-    /// Phase 9.7: an in-flight request for a purpose/chat/album triple
-    /// (`GetStoryAlbumStories` per album).
-    pub fn has_purpose_for_story_album(
-        &self,
-        purpose: RequestPurpose,
-        chat_id: ChatId,
-        story_album_id: i32,
-    ) -> bool {
-        self.pending.values().any(|p| {
-            p.purpose == purpose
-                && p.chat_id == Some(chat_id)
-                && p.story_album_id() == Some(story_album_id)
-        })
-    }
     /// Parity slice: an in-flight request for a purpose/folder pair
     /// (`GetChatFolder` / `LoadFolderChats` / folder mutations).
     pub fn has_purpose_for_folder(&self, purpose: RequestPurpose, folder_id: i32) -> bool {
@@ -967,10 +944,14 @@ impl RequestRegistry {
         purpose: RequestPurpose,
         chat_id: Option<ChatId>,
     ) -> Option<RequestId> {
-        self.pending
-            .values()
-            .find(|p| p.purpose == purpose && p.chat_id == chat_id)
-            .map(|p| p.id)
+        match chat_id {
+            Some(chat_id) => self.id_for_purpose_for_chat(purpose, chat_id),
+            None => self
+                .pending
+                .values()
+                .find(|p| p.purpose == purpose && p.chat_id.is_none())
+                .map(|p| p.id),
+        }
     }
 
     /// Parity slice: the in-flight request id for a purpose/folder pair

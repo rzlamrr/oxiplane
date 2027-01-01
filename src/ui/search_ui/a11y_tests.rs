@@ -17,7 +17,7 @@ use crate::ui::keybindings::bind_keys;
 use crate::ui::menu_states::{ChatMenuKind, ChatMenuState};
 use crate::ui::screenshot_demo::ScreenshotDemo;
 use crate::ui::shell::OxiShell;
-use gpui_kit::accesskit::{HasPopup, NodeId, Role, Toggled};
+use gpui_kit::accesskit::{HasPopup, NodeId, Role};
 use gpui_kit::component::Root;
 use gpui_kit::test::TestWindowExt;
 use gpui_kit::{
@@ -1256,9 +1256,7 @@ fn channels_and_media_tabs_unify_onto_search_row_with_readable_dates_and_enter_f
 }
 
 #[gpui_kit::test]
-fn search_tab_strip_roving_tabs_mouse_refocus_and_clean_community_filter_chips(
-    cx: &mut TestAppContext,
-) {
+fn search_tab_strip_roving_tabs_mouse_refocus_and_community_filter_menu(cx: &mut TestAppContext) {
     let _prefs = own_appearance_prefs("quill-m5-tabs-chips");
     let (app, mut vcx) = open_demo(cx, 1100., 800.);
     let vcx = &mut vcx;
@@ -1297,22 +1295,53 @@ fn search_tab_strip_roving_tabs_mouse_refocus_and_clean_community_filter_chips(
         .collect();
     assert!(tabs.len() >= 6);
 
-    // Community filter chips expose clean accessibility_label (without "✓ ")
-    // and proper toggled state.
-    let all_chip = find_node(&tree, Role::Button, "All chats");
-    assert_eq!(all_chip.toggled, Some(Toggled::True));
-    let comm_chip = find_node(&tree, Role::Button, "Core Devs");
-    assert_eq!(comm_chip.toggled, Some(Toggled::False));
-
-    // Clicking the real community chip updates toggled without polluting accessibility_label.
-    vcx.simulate_click(
-        comm_chip.bounds.expect("Core Devs chip bounds").center(),
-        Modifiers::default(),
-    );
+    // The community filter is a menu beside the other filters, at their size.
+    app.update(vcx, |app, cx| {
+        if let Some(session) = app.demo_session.as_mut() {
+            session.search.search.query = "rust".into();
+        }
+        cx.notify();
+    });
+    frames(vcx);
+    let filter = |app: &Entity<OxiApp>, vcx: &mut VisualTestContext| {
+        app.read_with(vcx, |app, _| {
+            app.session()
+                .and_then(|session| session.search.search.community_filter)
+        })
+    };
+    let menu = find_node(&draw_a11y_tree(vcx), Role::Button, "Community").clone();
+    assert_eq!(menu.has_popup, Some(HasPopup::Menu));
+    let heights = vcx.update(|window, _| {
+        [
+            "search-filter-type",
+            "search-filter-community",
+            "search-filter-date",
+        ]
+        .map(|id| window.find(id).bounds().size.height)
+    });
+    assert_eq!(heights, [px(32.); 3]);
+    vcx.update(|window, cx| window.click("search-filter-community", cx));
     frames(vcx);
     let tree = draw_a11y_tree(vcx);
-    let comm_chip = find_node(&tree, Role::Button, "Core Devs");
-    assert_eq!(comm_chip.toggled, Some(Toggled::True));
+    let community = tree
+        .nodes
+        .iter()
+        .find(|n| n.label.as_deref() == Some("Core Devs"))
+        .and_then(|n| n.bounds)
+        .expect("the community in the menu");
+    click_button(vcx, community.center(), MouseButton::Left);
+    assert_eq!(filter(&app, vcx), Some(501));
+    let _ = find_node(&draw_a11y_tree(vcx), Role::Button, "Core Devs");
+    app.update_in(vcx, |app, window, cx| {
+        app.set_search_community_filter(None, cx);
+        if let Some(session) = app.demo_session.as_mut() {
+            session.search.search.query.clear();
+        }
+        app.search_ui
+            .input
+            .update(cx, |input, cx| input.focus(window, cx));
+    });
+    frames(vcx);
 
     // Mouse-clicking an inactive tab AND clicking the already-active tab keeps
     // focus in search_ui.input.
@@ -2911,30 +2940,20 @@ fn search_tabs_and_nav_buttons_follow_compact_and_standard_density(cx: &mut Test
     frames(vcx);
     let compact_retry_h = vcx.update(|w, _| w.find("search-apps-retry").bounds().size.height);
 
+    // One size with the filters under them and the other buttons.
+    assert_eq!(standard_tab_h, px(32.), "#search-tabs in Standard density");
+    assert_eq!(compact_tab_h, px(24.), "#search-tabs in Compact density");
     assert_eq!(
-        standard_tab_h,
-        px(24.),
-        "#search-tabs must use control_size().smaller() (Small = 24px) in Standard density"
-    );
-    assert_eq!(
-        compact_tab_h,
-        px(20.),
-        "#search-tabs must use control_size().smaller() (XSmall = 20px) in Compact density"
-    );
-    assert_eq!(
-        standard_show_more_h, standard_tab_h,
-        "Show more must stay compact at control_size().smaller() in Standard density"
-    );
-    assert_eq!(
-        compact_show_more_h, compact_tab_h,
-        "Show more must stay compact at control_size().smaller() in Compact density"
+        (standard_show_more_h, compact_show_more_h),
+        (px(24.), px(20.)),
+        "Show more stays at control_size().smaller()"
     );
     assert!(
         compact_retry_h < standard_retry_h,
         "Retry must shrink in Compact density (standard={standard_retry_h:?}, compact={compact_retry_h:?})"
     );
     assert!(
-        standard_tab_h < standard_retry_h && compact_tab_h < compact_retry_h,
-        "tabs and Show more must stay smaller than Retry (standard tab={standard_tab_h:?} retry={standard_retry_h:?}, compact tab={compact_tab_h:?} retry={compact_retry_h:?})"
+        standard_show_more_h < standard_retry_h && compact_show_more_h < compact_retry_h,
+        "Show more must stay smaller than Retry"
     );
 }

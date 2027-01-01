@@ -15,6 +15,7 @@ use crate::state::{
     ChatSummary, DraftPreview, RowForum, RowStatusIcon, RowTopicsView, SearchMediaRowKind,
 };
 use crate::telegram::envelope::ChatKind;
+use crate::telegram::envelope::ChatList;
 
 fn title_badge_label(badge: TitleBadge, is_user: bool) -> Option<&'static str> {
     match badge {
@@ -41,7 +42,8 @@ pub struct ChatRowA11yInput<'a> {
     /// True for the account's own Saved Messages chat.
     pub self_chat: bool,
     /// True when rendered inside the Archive list (controls pinned check).
-    pub archived: bool,
+    /// The list the row is drawn in: its pin is the one announced.
+    pub pin_list: ChatList,
     /// True when the peer of a non-saved private chat is a bot (`user.is_bot`).
     pub is_bot: bool,
     /// True when the visual row shows an online dot (`!saved && session.chat_peer_online(chat)`).
@@ -56,6 +58,11 @@ pub struct ChatRowA11yInput<'a> {
     /// The caption shown in place of the last message's own text, as an album's
     /// may stand on another of its pictures.
     pub caption: Option<&'a (String, ChatPreviewStyle)>,
+    /// The words the style has for the last message ([`crate::chat_row_words`]),
+    /// in place of the usual one.
+    pub label: Option<&'a str>,
+    /// The row shows an arrow: the last message was forwarded.
+    pub forwarded: bool,
     /// Forum row state (`session.chat_row_forum(chat.id)`), if displayed as a forum.
     pub forum: Option<&'a RowForum>,
     /// Active promotion badge (`RowBadge { label, preview }`), if any.
@@ -214,7 +221,7 @@ pub fn format_chat_row_label(input: &ChatRowA11yInput<'_>) -> String {
     }
 
     // Segment 3: pinned in the current list.
-    if input.chat.is_pinned_in(input.archived) {
+    if input.chat.is_pinned_in(input.pin_list) {
         parts.push(tr(keys::SR_CHAT_PINNED).to_string());
     }
 
@@ -316,7 +323,13 @@ pub fn format_chat_row_label(input: &ChatRowA11yInput<'_>) -> String {
             } else {
                 preview_sender
             };
-            let summary = format_last_message_summary(input.chat, input.caption);
+            let summary = match input.label {
+                Some(label) => one_line_trimmed(label),
+                None => format_last_message_summary(input.chat, input.caption),
+            };
+            if input.forwarded {
+                parts.push(tr(keys::Q_MISC_FORWARDED_MESSAGE).to_string());
+            }
             let preview_line = match (sender, summary.is_empty()) {
                 (Some(sender), false) => format!("{sender}: {summary}"),
                 (Some(sender), true) => sender,

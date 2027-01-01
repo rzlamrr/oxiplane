@@ -10,7 +10,7 @@
 //! input) keeps keys the history has no claim on.
 #![deny(clippy::indexing_slicing)]
 
-use super::app::{ChatListFilter, OxiApp, PaneMode};
+use super::app::{OxiApp, PaneMode};
 use super::chat_row::ChatListItem;
 use super::chat_ui_state::A11yFocus;
 use super::folder_tabs::{FOLDER_RAIL_CONTEXT, FOLDER_TABS_CONTEXT};
@@ -146,6 +146,8 @@ impl OxiApp {
     /// owns the window, and before the account is signed in.
     pub(super) fn shortcut_blocked(&self, window: &mut Window, cx: &mut Context<Self>) -> bool {
         self.pane_mode() != PaneMode::Ready
+            // The SIM card page covers the chats.
+            || self.sim_restricted()
             || self.account.passcode.is_locked()
             // The onboarding is the main window's, over the live app.
             || (self.windows.scope.is_none() && self.first_run_active())
@@ -169,7 +171,7 @@ impl OxiApp {
     }
 
     /// Whether the focused element sits under one of these key contexts.
-    fn focus_is_within(window: &Window, names: &[&str]) -> bool {
+    pub(super) fn focus_is_within(window: &Window, names: &[&str]) -> bool {
         window
             .context_stack()
             .iter()
@@ -436,7 +438,7 @@ impl OxiApp {
         let Some(focus) = focus else {
             return false;
         };
-        self.chat_ui.focus = A11yFocus::Row(focus);
+        self.chat_ui.focus.set_focus(A11yFocus::Row(focus));
         // An album's row toggles the album as one (`changeSelectionAsGroup`).
         self.toggle_select_group(chat_id, self.album_of(chat_id, focus), cx);
         self.set_selection_anchor(focus);
@@ -450,27 +452,39 @@ impl OxiApp {
 
     /// Keys while the history rows have focus (a row press, a drag or
     /// Ctrl+Space put it there; `HistoryInner::keyPressEvent`): Space
-    /// toggles the focused message while selecting, and typing goes to
-    /// the composer (`tryProcessKeyInput`), so a selection never swallows
-    /// what the user types.
+    /// toggles the focused message while selecting, Enter/Space on a focused
+    /// day separator opens the jump-to-date calendar. Typing goes on to the
+    /// composer (`stray_keys`), so a selection never swallows it.
     pub(in crate::ui) fn history_key_down(
         &mut self,
         event: &KeyDownEvent,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        if !self.message_ui.history_focus.is_focused(window) {
+            return;
+        }
         let keystroke = &event.keystroke;
         let modifiers = keystroke.modifiers;
         if modifiers.platform || modifiers.control || modifiers.alt || modifiers.function {
             return;
         }
+        let selecting = self
+            .session()
+            .and_then(|s| s.open_chat_id())
+            .is_some_and(|chat| self.selecting_in(chat));
+        if (keystroke.key == "enter" || keystroke.key == "space")
+            && !modifiers.shift
+            && !selecting
+            && self.chat_ui.focus.day().is_some()
+        {
+            self.open_jump_date_ui(cx);
+            cx.stop_propagation();
+            return;
+        }
         if keystroke.key == "space" && !modifiers.shift {
-            let selecting = self
-                .session()
-                .and_then(|s| s.open_chat_id())
-                .is_some_and(|chat| self.selecting_in(chat));
             // Space toggles the selection when there is one, else plays the
-            // focused media for a screen reader (`playPauseFocusedMedia`).
+            // focused media (`playPauseFocusedMedia`).
             let handled = if selecting {
                 self.toggle_focused_selection_by_key(window, cx)
             } else {
@@ -479,17 +493,6 @@ impl OxiApp {
             if handled {
                 cx.stop_propagation();
             }
-            return;
-        }
-        if let Some(text) = keystroke.key_char.clone()
-            && !text.is_empty()
-            && !text.chars().any(char::is_control)
-        {
-            self.composer.update(cx, |input, cx| {
-                input.focus(window, cx);
-                input.insert(text, window, cx);
-            });
-            cx.stop_propagation();
         }
     }
 
@@ -581,9 +584,9 @@ impl OxiApp {
         } else {
             self.set_selection_anchor(new);
         }
-        self.chat_ui.focus = A11yFocus::Row(new);
+        self.chat_ui.focus.set_focus(A11yFocus::Row(new));
         self.scroll_selection_focus_into_view(new, cx);
-        cx.notify();
+        self.notify_conversation(cx);
         true
     }
 
@@ -600,8 +603,7 @@ impl OxiApp {
         let Some(session) = self.session() else {
             return false;
         };
-        let pinned =
-            session.pinned_chat_ids(self.chat_list.view.filter() == ChatListFilter::Archived);
+        let pinned = session.pinned_chat_ids(self.chat_list.view.pin_list());
         let chats = visible_pinned(&self.listed_chat_ids(), &pinned);
         let Some(&chat_id) = chats.get(index) else {
             return false;
@@ -653,6 +655,7 @@ impl OxiApp {
             return false;
         }
         self.open_contacts_tab(cx);
+        self.focus_chat_list(window, cx);
         true
     }
 

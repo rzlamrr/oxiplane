@@ -8,10 +8,12 @@ src/ui/anim_layer.rs CURRENT,UNDER_LAYER | set and restored around one slice's d
 src/ui/anim_layer.rs PAINT_SEQ | a paint-order counter; only its order matters
 src/ui/chat_palette.rs ACTIVE,OUTGOING | set and restored around one chat's draw
 src/ui/message_text/bubble_ink.rs AROUND | set and restored around one message row's builder
+src/ui/message_text/selection_ink.rs SURFACE | set and restored around one message row, card or code block while it is built
 src/ui/selectable_text.rs VIEWPORT | set and restored around one history's paint
 src/ui/image_budget.rs SCOPE,SCOPED | set and restored around one slice's draw; SCOPED carries its window
 src/ui/agent_driver_shot.rs CAPTURING | set around the agent's filtered draw only
 src/ui/chat_theme.rs DARK,HIGH_CONTRAST,LAST | the app theme, the same in every window
+src/ui/style_look.rs PARTS | what the style says about parts drawn without a window at hand; one style draws every window
 
 # Keyed by something that is in one window at a time, or that carries it.
 src/ui/image_budget.rs WHOLE | keyed by window scope (None: the main window)
@@ -45,7 +47,6 @@ src/ui/image_budget.rs ACTIVITY,IDLE_TRIMMED | the app's idle trim
 src/ui/paragraph_cache.rs CACHE | a text shaping cache
 src/ui/history/text_measure.rs CHAR_WIDTHS | a glyph width cache
 src/ui/call_panel_backdrop.rs CACHE | an image cache
-src/ui/inline_video.rs MASKS | an image cache
 src/ui/message_media/surfaces.rs BLURRED | an image cache
 src/ui/render_decode.rs CACHE | an image cache
 src/ui/reply_pattern.rs CACHE | an image cache
@@ -75,6 +76,7 @@ src/ui/window_control.rs CONNECTION | the X connection
 src/ui/notifications/debug_notification.rs CHECKED | a one-time check
 
 # Test platform hooks inside test-only modules.
+src/ui/message_text/selection_ink.rs DRAWN | test-only: what the drawing tests read back on their own thread
 src/ui/agent_driver_shot.rs CAPTURED | test hook
 src/ui/composer_rtl.rs SHAPED | test hook
 src/ui/video_player/controls/pip/place.rs FRAMES,SYSTEM_FRAME | test hook
@@ -101,6 +103,10 @@ src/ui/storage_holds.rs HELD | the cache files the process's video players have 
 src/ui/storage_holds.rs HANDED_OUT | the cache files handed to other apps, from any window, kept until Oxiplane quits; no window state
 src/ui/appearance/style_file.rs EARLY | the chosen style read while Oxiplane starts: a setting of the app, the same for every window
 src/ui/motion.rs LENGTH | the drawn style's motion.length; one style draws every window
+
+# The appearance's, so the same in every window.
+src/ui/message_text/code_look.rs LOOK | what the style says about code; set where the appearance is applied
+src/ui/message_media/file_look.rs LOOK | what the style says about file rows; set where the appearance is applied
 
 # Caches of what was computed from the thing itself.
 src/ui/ink_center.rs OFF | how far an image's visible middle is from its middle, keyed by its image id

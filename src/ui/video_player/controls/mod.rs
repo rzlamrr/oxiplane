@@ -1,8 +1,8 @@
 //! The viewer's video controller (`docs/decisions/video-player-controls.md`):
 //! one 480 × 72 dark panel with the scrubber and its time labels on top
 //! and the buttons under it: volume on the left, play / pause in the
-//! middle, speed, quality, Picture-in-Picture and full screen on the
-//! right. Geometry is tdesktop's `media_view.style` ([`metrics`]); colors
+//! middle, speed, quality, Repeat video, Picture-in-Picture and full
+//! screen on the right. Geometry is tdesktop's `media_view.style` ([`metrics`]); colors
 //! are kit tokens and the viewer's dark overlay.
 //!
 //! [`VideoController`] is a `RenderOnce` built at render time from the
@@ -50,6 +50,7 @@ use crate::ui::glass::{GlassRole, GlassSurface as _};
 use crate::ui::media_viewer::{SeekPreview, SeekPreviewDraw};
 use crate::ui::wide_button::WideButton as _;
 use gpui_kit::assets::IconName;
+use gpui_kit::component::Selectable as _;
 use gpui_kit::component::button::{Button, ButtonCustomVariant, ButtonVariants as _};
 use gpui_kit::component::kbd::Kbd;
 use gpui_kit::component::slider::{Slider, SliderState};
@@ -58,8 +59,8 @@ use gpui_kit::component::{ActiveTheme, Sizable as _, StyledExt as _};
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
 use metrics::{
-    BUTTON_ROW_TOP, BUTTONS_SKIP, PANEL_OPACITY, PLAY_BUTTON, PROGRESS_INSET, PROGRESS_SKIP,
-    SCRUBBER_ROW_TOP, SIDE_BUTTON, VOLUME_MIN_WIDTH, VOLUME_SKIP, VOLUME_WIDTH,
+    BUTTON_ROW_TOP, BUTTONS_SKIP, CROWDED_BUTTON, PANEL_OPACITY, PLAY_BUTTON, PROGRESS_INSET,
+    PROGRESS_SKIP, SCRUBBER_ROW_TOP, SIDE_BUTTON, VOLUME_MIN_WIDTH, VOLUME_SKIP, VOLUME_WIDTH,
 };
 pub(crate) use metrics::{BUTTONS_RIGHT, PANEL_HEIGHT, PANEL_WIDTH, VOLUME_LEFT};
 use oxi::lang::{keys, tr};
@@ -239,6 +240,7 @@ pub(crate) struct VideoController {
     shown: bool,
     speed_dial: Option<AnyElement>,
     quality: Option<AnyElement>,
+    repeat: Option<(bool, Handler)>,
     actions: ControllerActions,
     press: Option<PanelPress>,
     grabbed: bool,
@@ -269,6 +271,7 @@ impl VideoController {
             shown: true,
             speed_dial: None,
             quality: None,
+            repeat: None,
             actions,
             press: None,
             grabbed: false,
@@ -322,6 +325,13 @@ impl VideoController {
         self
     }
 
+    /// The Repeat video toggle, whether it is on and what a press does;
+    /// `None` hides it (no clip playing, or one that always loops).
+    pub(crate) fn repeat(mut self, repeat: Option<(bool, Handler)>) -> Self {
+        self.repeat = repeat;
+        self
+    }
+
     /// A button that puts the dragged panel back in its spot; `None`
     /// while it is there.
     pub(crate) fn snap_back(mut self, snap_back: Option<Handler>) -> Self {
@@ -356,6 +366,14 @@ impl VideoController {
 /// seeks or sets the volume, it does not move the panel.
 fn keep_press<E: InteractiveElement>(element: E) -> E {
     element.on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+}
+
+/// The Repeat video button while on: the accent fill and the icon on it.
+fn repeat_on_colors() -> (Rgba, Rgba) {
+    (
+        crate::ui::chat_theme::accent_strong(),
+        crate::ui::chat_theme::text_on_accent(),
+    )
 }
 
 /// A kit tooltip naming the button and its key.
@@ -492,24 +510,65 @@ impl RenderOnce for VideoController {
         } else {
             (IconName::Maximize, tr(keys::Q_AV_FULL_SCREEN), "alt-enter")
         };
+        // A narrowed panel with every button gives up the gaps and a little
+        // of each button, so the row keeps its insets.
+        let crowded = self.width < PANEL_WIDTH
+            && self.quality.is_some()
+            && self.repeat.is_some()
+            && self.snap_back.is_some();
+        let (side_button, buttons_skip) = if crowded {
+            (CROWDED_BUTTON, px(0.))
+        } else {
+            (SIDE_BUTTON, BUTTONS_SKIP)
+        };
+        // The room a button takes around itself; none where they touch.
+        let roomy = |button: Button, sides: [f32; 4]| {
+            if crowded {
+                button
+            } else {
+                button.room(32., sides)
+            }
+        };
         let pip = actions.pip.clone().map(|pip| {
-            Button::new(("media-viewer-pip", row_id))
+            let button = Button::new(("media-viewer-pip", row_id)).with_size(side_button);
+            roomy(button, [4., 2., 8., 2.])
                 .icon(IconName::PictureInPicture2)
-                .room(32., [4., 2., 8., 2.])
                 .custom(variant)
-                .with_size(SIDE_BUTTON)
                 .tooltip(tr(keys::Q_AV_PICTURE_IN_PICTURE))
                 .accessibility_label(tr(keys::Q_AV_PICTURE_IN_PICTURE))
                 .on_click(move |_, window, cx| pip(window, cx))
         });
+        let repeat = self.repeat.map(|(on, toggle)| {
+            let label = tr(keys::Q_AV_REPEAT_VIDEO);
+            // On is filled: the pressed shade alone reads like a hover.
+            let style = if on {
+                let (fill, icon) = repeat_on_colors();
+                let fill: Hsla = fill.into();
+                variant
+                    .color(fill)
+                    .foreground(icon.into())
+                    .hover(fill)
+                    .active(fill)
+            } else {
+                variant
+            };
+            Button::new(("media-viewer-repeat", row_id))
+                .icon(IconName::Repeat)
+                .custom(style)
+                .with_size(side_button)
+                .selected(on)
+                .toggled(on)
+                .tooltip(label)
+                .accessibility_label(label)
+                .on_click(move |_, window, cx| toggle(window, cx))
+        });
         let snap_back = self.snap_back.map(|snap_back| {
             let label = tr(keys::Q_AV_CONTROLS_SNAP_BACK);
-            Button::new(("media-viewer-snap-back", row_id))
+            let button = Button::new(("media-viewer-snap-back", row_id)).with_size(side_button);
+            // First of its side: play touches it in a narrow panel.
+            roomy(button, [4., 2., 8., 0.])
                 .icon(IconName::PanelBottom)
-                // First of its side: play touches it in a narrow panel.
-                .room(32., [4., 2., 8., 0.])
                 .custom(variant)
-                .with_size(SIDE_BUTTON)
                 .tooltip(label)
                 .accessibility_label(label)
                 .on_click(move |_, window, cx| snap_back(window, cx))
@@ -519,23 +578,25 @@ impl RenderOnce for VideoController {
             .mr(BUTTONS_RIGHT)
             .flex()
             .items_center()
-            .gap(BUTTONS_SKIP)
+            .gap(buttons_skip)
             .children(snap_back)
             .children(self.speed_dial)
             .children(self.quality)
+            .children(repeat)
             .children(pip)
             .child(
                 div()
                     .id(("viewer-fullscreen-tip", row_id))
                     .tooltip(tooltip_with_key(fs_label, fs_key))
                     .child(
-                        Button::new(("media-viewer-fullscreen", row_id))
-                            .icon(fs_icon)
-                            .room(32., [4., 8., 8., 2.])
-                            .custom(variant)
-                            .with_size(SIDE_BUTTON)
-                            .accessibility_label(fs_label)
-                            .on_click(move |_, window, cx| fullscreen(window, cx)),
+                        roomy(
+                            Button::new(("media-viewer-fullscreen", row_id)).with_size(side_button),
+                            [4., 8., 8., 2.],
+                        )
+                        .icon(fs_icon)
+                        .custom(variant)
+                        .accessibility_label(fs_label)
+                        .on_click(move |_, window, cx| fullscreen(window, cx)),
                     ),
             );
         // Play sits in the middle while both sides fit in half the panel

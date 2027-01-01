@@ -429,6 +429,11 @@ impl OxiApp {
             return false;
         };
         let now = self.vanish_clock_now();
+        let as_received = self.shape().post_look().own == oxi::style::OwnPost::Incoming
+            && self
+                .session()
+                .and_then(|s| s.chats.get(&chat_id.0))
+                .is_some_and(|chat| chat.is_channel());
         // A borrow conflict drops the request: the message just vanishes
         // without the effect.
         let Ok(mut vanishing) = self.history.vanishing.try_borrow_mut() else {
@@ -450,13 +455,14 @@ impl OxiApp {
                 .map_or((None, None), |(row, bubble)| {
                     ((row.size.height > px(0.)).then_some(row), bubble)
                 });
+            let outgoing = message.is_outgoing && !as_received;
             let palette = Palette {
-                fill: Hsla::from(if message.is_outgoing {
+                fill: Hsla::from(if outgoing {
                     super::chat_theme::accent_strong()
                 } else {
                     super::chat_theme::bg_bubble_incoming()
                 }),
-                text: Hsla::from(if message.is_outgoing {
+                text: Hsla::from(if outgoing {
                     super::chat_theme::text_on_fill()
                 } else {
                     super::chat_theme::text_bright()
@@ -676,10 +682,13 @@ impl OxiApp {
             })
             .filter_map(|ghost| {
                 let id = ghost.message.id;
-                self.history
-                    .rows
-                    .iter()
-                    .position(|row| row.first_id() == Some(id))
+                crate::ui::history_row::find_row_by_id(&self.history.rows, id).filter(|&ix| {
+                    self.history
+                        .rows
+                        .get(ix)
+                        .and_then(crate::ui::history_row::HistoryRow::first_id)
+                        == Some(id)
+                })
             })
             .collect()
     }

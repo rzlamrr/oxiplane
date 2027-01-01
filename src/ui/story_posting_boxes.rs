@@ -26,7 +26,8 @@ const WIDE_WIDTH: f32 = 364.;
 /// `st::storyRowIconSize`.
 const THUMB: f32 = 40.;
 
-/// `DraftSubtitle`: the channel's name, else the caption, else the kind.
+/// `DraftSubtitle`: the channel's name, else the caption, else the channel
+/// of a reposted post, else the kind.
 fn draft_subtitle(draft: &StoryDraft, poster_name: Option<String>) -> String {
     if let Some(name) = poster_name {
         return name;
@@ -34,6 +35,9 @@ fn draft_subtitle(draft: &StoryDraft, poster_name: Option<String>) -> String {
     let caption = draft.caption.trim();
     if !caption.is_empty() {
         return caption.lines().next().unwrap_or(caption).to_string();
+    }
+    if let Some(channel) = draft.reposted_channel() {
+        return channel;
     }
     match draft.kind {
         DraftMedia::Photo => tr(keys::STORY_DRAFT_PHOTO).to_string(),
@@ -67,6 +71,9 @@ impl OxiApp {
             .items_center()
             .justify_center()
             .map(|this| match (draft.kind, media) {
+                _ if draft.reposted_channel().is_some() => {
+                    this.child(Icon::new(IconName::Forward).text_color(muted))
+                }
                 (DraftMedia::Photo, Some(path)) => this.child(
                     img(path)
                         .size_full()

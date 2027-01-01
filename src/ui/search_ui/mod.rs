@@ -359,7 +359,7 @@ impl OxiApp {
         if self.hand_to_main_window(cx, |app, window, cx| app.open_search_ui(window, cx)) {
             return;
         }
-        if self.pane_mode() != PaneMode::Ready {
+        if self.pane_mode() != PaneMode::Ready || self.sim_restricted() {
             return;
         }
         // The results take the place of the rows.
@@ -601,7 +601,7 @@ impl OxiApp {
         self.sync_chat_search_query(query, cx);
     }
 
-    /// Slice (communities-search-filter): route a community-filter chip click
+    /// Slice (communities-search-filter): route a pick in the community menu
     /// to the driver (re-runs the current query with the new filter); in demo
     /// mode just records the selection for the panel to display.
     pub(super) fn set_search_community_filter(

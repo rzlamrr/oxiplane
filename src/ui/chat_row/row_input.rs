@@ -9,6 +9,17 @@ use oxi::peer_badge::TitleBadge;
 use oxi::row_fx::RowFx;
 use oxi::state::ChatSummary;
 use oxi::story_ring::StoryRing;
+use oxi::telegram::envelope::ChatList;
+
+/// The list a row is drawn in: the archive section, the viewed folder or the
+/// main list.
+pub(super) fn row_pin_list(archived: bool, viewing_folder: Option<i32>) -> ChatList {
+    match viewing_folder {
+        _ if archived => ChatList::Archive,
+        Some(folder_id) => ChatList::Folder(folder_id),
+        None => ChatList::Main,
+    }
+}
 
 /// Everything a chat-list row shows, gathered by the list.
 pub(in crate::ui) struct ChatRowInput<'a> {
@@ -28,8 +39,7 @@ pub(in crate::ui) struct ChatRowInput<'a> {
     /// unfiltered list with at least two pinned chats (TGX
     /// `ChatsAdapter`); the caller computes this.
     pub(in crate::ui) draggable: bool,
-    /// Slice CL2: which pinned list the row is in (`setPinnedChats`
-    /// takes main or archive).
+    /// The row is in the archive section.
     pub(in crate::ui) archived: bool,
     /// Slice CL3: multi-select mode — the row toggles selection instead
     /// of opening the chat, and shows the check circle.
@@ -67,6 +77,9 @@ pub(in crate::ui) struct ChatRowInput<'a> {
     /// The album of the last message, where the style shows more of it than
     /// that message (`chat_row.album`).
     pub(in crate::ui) album: Option<oxi::state::AlbumPreview>,
+    /// The style's words for a last message without a text of its own
+    /// (`oxi::chat_row_words`).
+    pub(in crate::ui) label: Option<String>,
     /// Telegram Desktop marks groups, channels and bots before the title.
     pub(in crate::ui) kind_icon: Option<IconName>,
     /// A forum row (`displayAsForum`): its topics fill the second line, the
@@ -91,4 +104,21 @@ pub(in crate::ui) struct ChatRowInput<'a> {
     pub(in crate::ui) glass: Option<LensStyle>,
     /// The whole row, or its picture and marks alone (the narrow list).
     pub(in crate::ui) form: ListForm,
+}
+
+impl ChatRowInput<'_> {
+    /// The list the row is drawn in: its pin mark and drag are that list's.
+    pub(super) fn pin_list(&self) -> ChatList {
+        row_pin_list(self.archived, self.viewing_folder)
+    }
+
+    /// Whether an arrow says that the last message was forwarded
+    /// (`chat_row.forward.arrow`): only before that message itself.
+    pub(super) fn forward_arrow(&self) -> bool {
+        self.row_style.shape.chat_row_forward_arrow == Shown::Shown
+            && self.chat.last_is_forwarded()
+            && self.chat.peer_activity().is_none()
+            && self.chat.draft_preview().is_none()
+            && self.promotion.as_ref().is_none_or(|p| p.preview.is_none())
+    }
 }

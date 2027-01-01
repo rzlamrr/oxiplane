@@ -138,7 +138,7 @@ pub(in crate::ui) fn single_media_frame(
             width_max,
         ),
         // A picture sent as a file is framed like the photo it shows.
-        MessageContent::Document(doc) if oxi::media_viewer::shows_as_photo(doc) => {
+        MessageContent::Document(doc) if super::file_look::framed_as_photo(doc) => {
             let (width, height) = doc
                 .thumbnail
                 .as_ref()
@@ -166,7 +166,7 @@ pub(in crate::ui) fn leads_with_media(content: &oxi::telegram::envelope::Message
         | MessageContent::Video(_)
         | MessageContent::Animation(_)
         | MessageContent::Widget(_) => true,
-        MessageContent::Document(doc) => oxi::media_viewer::shows_as_photo(doc),
+        MessageContent::Document(doc) => super::file_look::framed_as_photo(doc),
         _ => false,
     }
 }
@@ -185,14 +185,35 @@ pub(in crate::ui) enum MediaDisc {
     /// (tdesktop `historyFileThumbCancel`).
     Cancel(Option<f32>),
     Play,
+    /// A background prefetch: a press plays, so the ring holds the play
+    /// glyph.
+    PlayProgress(Option<f32>),
     Pause,
 }
 
 /// Telegram-style status disc: a dark translucent circle holding a
 /// download arrow, a progress ring, or play/pause.
 pub(in crate::ui) fn media_disc(id: impl Into<ElementId>, state: MediaDisc) -> Stateful<Div> {
+    let selector = match state {
+        MediaDisc::Cancel(_) => "media-disc-cancel",
+        MediaDisc::PlayProgress(_) => "media-disc-play-ring",
+        _ => "media-disc",
+    };
     let inner: AnyElement = match state {
         MediaDisc::Progress(fraction) => download_ring(fraction).into_any_element(),
+        MediaDisc::PlayProgress(fraction) => div()
+            .relative()
+            .size(px(34.))
+            .flex()
+            .items_center()
+            .justify_center()
+            .child(download_ring(fraction).absolute().inset_0())
+            .child(
+                Icon::new(gpui_kit::assets::IconName::Play)
+                    .size(px(16.))
+                    .text_color(gpui_kit::white()),
+            )
+            .into_any_element(),
         MediaDisc::Cancel(fraction) => div()
             .relative()
             .size(px(34.))
@@ -220,6 +241,7 @@ pub(in crate::ui) fn media_disc(id: impl Into<ElementId>, state: MediaDisc) -> S
     };
     div()
         .id(id)
+        .debug_selector(move || selector.into())
         .size(px(48.))
         .flex_none()
         .rounded_full()
@@ -253,16 +275,16 @@ pub(in crate::ui) fn download_fraction(
 /// picture that fills a bubble edge takes the bubble's radius there, while a
 /// corner against a caption, a header or a neighbouring album tile takes the
 /// small inner radius. GPUI clips children to rectangles only, so every
-/// image rounds itself and native video surfaces get a mask over them.
+/// image and video surface rounds itself.
 #[derive(Clone, Copy)]
 pub(in crate::ui) struct MediaCorners {
     pub(in crate::ui) tl: Pixels,
     pub(in crate::ui) tr: Pixels,
     pub(in crate::ui) br: Pixels,
     pub(in crate::ui) bl: Pixels,
-    /// What shows behind the tile's corners (the bubble's color), for the
-    /// video mask; `None` uses the history's backdrop.
-    pub(in crate::ui) behind: Option<Hsla>,
+    /// An album tile's corner against another tile
+    /// (`message.album.inner_corner`).
+    pub(in crate::ui) inner: Pixels,
 }
 
 /// The small inner radius (`rounded_md`).
@@ -271,19 +293,12 @@ const MEDIA_SMALL_RADIUS: f32 = 6.;
 impl MediaCorners {
     /// Every corner at the small inner radius.
     pub(in crate::ui) fn small() -> Self {
-        Self::edges(px(MEDIA_SMALL_RADIUS), true, true, true, true, None)
+        Self::edges(px(MEDIA_SMALL_RADIUS), true, true, true, true)
     }
 
     /// `large` where the tile touches the bubble's edge and the small
     /// radius elsewhere.
-    pub(in crate::ui) fn edges(
-        large: Pixels,
-        tl: bool,
-        tr: bool,
-        br: bool,
-        bl: bool,
-        behind: Option<Hsla>,
-    ) -> Self {
+    pub(in crate::ui) fn edges(large: Pixels, tl: bool, tr: bool, br: bool, bl: bool) -> Self {
         let small = px(MEDIA_SMALL_RADIUS).min(large);
         let pick = |on: bool| if on { large } else { small };
         Self {
@@ -291,7 +306,7 @@ impl MediaCorners {
             tr: pick(tr),
             br: pick(br),
             bl: pick(bl),
-            behind,
+            inner: px(MEDIA_SMALL_RADIUS),
         }
     }
 
@@ -313,22 +328,11 @@ impl MediaCorners {
         if look.plain {
             return Self::small();
         }
-        let behind = Hsla::from(if outgoing {
-            accent_strong()
-        } else {
-            bg_bubble_incoming()
-        });
         let right = oxi::chat_wide::has_right_layout(outgoing, look.wide);
-        Self::of_bubble(look.corners(right, cx), led, top_free, bottom_free, behind)
+        Self::of_bubble(look.corners(right, cx), led, top_free, bottom_free)
     }
 
-    fn of_bubble(
-        bubble: Corners<Pixels>,
-        led: bool,
-        top_free: bool,
-        bottom_free: bool,
-        behind: Hsla,
-    ) -> Self {
+    fn of_bubble(bubble: Corners<Pixels>, led: bool, top_free: bool, bottom_free: bool) -> Self {
         let pick = |corner: Pixels, free: bool| {
             if led && free {
                 px(oxi::style::BubbleSizes::picture_corner(corner.into()))
@@ -341,7 +345,7 @@ impl MediaCorners {
             tr: pick(bubble.top_right, top_free),
             br: pick(bubble.bottom_right, bottom_free),
             bl: pick(bubble.bottom_left, bottom_free),
-            behind: Some(behind),
+            inner: px(MEDIA_SMALL_RADIUS),
         }
     }
 
@@ -360,7 +364,6 @@ impl MediaCorners {
             !right || !joined_above,
             !right || !joined_below,
             right || !joined_below,
-            None,
         )
     }
 
@@ -368,28 +371,17 @@ impl MediaCorners {
     /// the tile touches that corner of the whole mosaic; against a neighbour
     /// it takes the small inner radius.
     pub(in crate::ui) fn tile(self, left: bool, top: bool, right: bool, bottom: bool) -> Self {
-        let small = px(MEDIA_SMALL_RADIUS).min(self.tl.max(self.tr).max(self.br).max(self.bl));
+        let small = self
+            .inner
+            .min(self.tl.max(self.tr).max(self.br).max(self.bl));
         let pick = |own: Pixels, on: bool| if on { own } else { small.min(own) };
         Self {
             tl: pick(self.tl, left && top),
             tr: pick(self.tr, right && top),
             br: pick(self.br, right && bottom),
             bl: pick(self.bl, left && bottom),
-            behind: self.behind,
+            inner: self.inner,
         }
-    }
-
-    /// What shows behind each corner of a video mask, `[tl, tr, br, bl]`: a
-    /// corner on the bubble's outer edge (large radius) lies mostly outside
-    /// the bubble's own rounded shape, so it takes the history `backdrop`;
-    /// a corner against a caption, header or tile (small radius) sits on
-    /// the bubble. Bubble-less media uses the backdrop everywhere.
-    pub(super) fn mask_colors(self, backdrop: Hsla) -> [Hsla; 4] {
-        let small = px(MEDIA_SMALL_RADIUS);
-        [self.tl, self.tr, self.br, self.bl].map(|radius| match self.behind {
-            Some(bubble) if radius <= small => bubble,
-            _ => backdrop,
-        })
     }
 
     pub(in crate::ui) fn round<E: Styled>(self, element: E) -> E {
@@ -403,6 +395,26 @@ impl MediaCorners {
 
 #[cfg(test)]
 mod tests {
+    /// A square inner corner is square; the mosaic's own stay.
+    #[test]
+    fn an_album_s_inner_corners_are_the_style_s() {
+        let large = gpui_kit::px(16.);
+        let mosaic = super::MediaCorners {
+            inner: gpui_kit::px(0.),
+            ..super::MediaCorners::bare(large, false, false, false)
+        };
+        let tile = mosaic.tile(true, true, false, false);
+        assert_eq!(
+            (tile.tl, tile.tr, tile.br, tile.bl),
+            (
+                large,
+                Default::default(),
+                Default::default(),
+                Default::default()
+            )
+        );
+    }
+
     use super::{MediaFrameKind, bubble_outer_width, media_content_width, media_frame_for};
     use gpui_kit::px;
 
@@ -514,7 +526,7 @@ mod tests {
             bottom_left: px(5.),
         };
         let tile = |led, top, bottom| {
-            let tile = super::MediaCorners::of_bubble(bubble, led, top, bottom, gpui_kit::white());
+            let tile = super::MediaCorners::of_bubble(bubble, led, top, bottom);
             (tile.tl, tile.tr, tile.br, tile.bl)
         };
         assert_eq!(tile(true, true, true), (px(4.), px(17.), px(17.), px(4.)));

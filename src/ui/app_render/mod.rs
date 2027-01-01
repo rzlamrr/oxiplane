@@ -187,6 +187,7 @@ impl Render for OxiApp {
                 .into_iter()
                 .chain([
                     app.composer.read(cx).focus_handle(cx),
+                    app.message_ui.history_focus.clone(),
                     app.chat_list.focus_chat_list.clone(),
                     app.focus_sidebar.clone(),
                 ])
@@ -461,6 +462,9 @@ impl Render for OxiApp {
                                 None if self.settings.open() => {
                                     this.child(self.settings_window(window, cx))
                                 }
+                                None if self.sim_restricted() => {
+                                    this.child(self.sim_binding_page(true, cx))
+                                }
                                 None => this.child(self.shell_columns(
                                     &auth,
                                     show_phone,
@@ -717,7 +721,7 @@ impl OxiApp {
         let search_open = self.search_is_open();
         main_title_bar(
             self.pane_mode(),
-            self.control_size(),
+            self.title_control_size(),
             super::main_title_bar::TitleBarSearch {
                 open: search_open,
                 tab_stop: self.title_bar_search_tab_stop(search_open),

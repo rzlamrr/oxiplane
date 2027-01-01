@@ -6,7 +6,9 @@
 //! the viewer), downloads it first, or cancels the download.
 
 use super::document::DocOrigin;
+use super::file_look;
 use super::*;
+use crate::ui::history::time_corner::{CornerRoom, spacer};
 use crate::ui::image_budget::{Fit, sized_media};
 use oxi::lang::{keys, tr, tr_with};
 
@@ -30,6 +32,7 @@ pub(in crate::ui) fn thumbed_document_chip(
     room: crate::ui::history::bubble_width::BubbleRoom,
     can_preview: bool,
     upload: Option<UploadUi>,
+    corner: Option<CornerRoom>,
     cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let file_id = doc.file_id;
@@ -160,6 +163,7 @@ pub(in crate::ui) fn thumbed_document_chip(
     };
     let picture_box = div()
         .id(("doc-thumb", row_id))
+        .debug_selector(move || format!("doc-thumb-{row_id}"))
         .relative()
         .flex_none()
         .size(px(THUMB))
@@ -179,13 +183,14 @@ pub(in crate::ui) fn thumbed_document_chip(
         .children(upload_disc)
         .on_click(cx.listener(move |this, _, _, cx| open(this, cx)));
     let link_color = super::bubble_accent(outgoing, cx);
+    // A style that shows picture files as rows has one control on them: the
+    // disc on the picture, until the file is here.
+    let link_shown = ready || !file_look::look().picture_row;
     let (min_width, max_width) = crate::ui::history::bubble_width::file_row_bounds(room);
-    div()
+    file_look::topped(file_look::gapped(div(), THUMB_SKIP))
         .id(("doc-chip", row_id))
-        .mt_1()
         .flex()
         .items_center()
-        .gap(px(THUMB_SKIP))
         .min_w(min_width)
         .max_w(max_width)
         .child(picture_box)
@@ -193,42 +198,50 @@ pub(in crate::ui) fn thumbed_document_chip(
             div()
                 .flex_1()
                 .min_w_0()
-                .h(px(THUMB))
+                // The time's room may take a line of its own.
+                .map(|column| match corner {
+                    Some(_) => column.min_h(px(THUMB)),
+                    None => column.h(px(THUMB)),
+                })
                 .flex()
                 .flex_col()
                 .justify_center()
                 .gap_0p5()
                 .child(
-                    div()
-                        .id(("doc-chip-name", row_id))
-                        .cursor_pointer()
-                        .text_sm()
-                        .font_semibold()
-                        .truncate()
-                        .child(name)
-                        .on_click(cx.listener(move |this, _, _, cx| open(this, cx))),
+                    file_look::named(
+                        file_look::name_size(div().id(("doc-chip-name", row_id))),
+                        name.clone(),
+                    )
+                    .cursor_pointer()
+                    .font_semibold()
+                    .on_click(cx.listener(move |this, _, _, cx| open(this, cx))),
                 )
-                .child(div().text_xs().opacity(0.7).child(status))
+                .child(file_look::status_size(div()).opacity(0.7).child(status))
                 .child(
                     div()
                         .flex()
+                        .flex_wrap()
                         .items_center()
                         .gap_x_3()
-                        .mt_1()
-                        .child(
-                            div()
-                                .id(("doc-action", row_id))
-                                .role(gpui_kit::Role::Button)
-                                .aria_label(link_label)
-                                .tab_index(0)
-                                .cursor_pointer()
-                                .text_sm()
-                                .font_semibold()
-                                .text_color(link_color)
-                                .hover(|style| style.underline())
-                                .child(link_label)
-                                .on_click(cx.listener(move |this, _, _, cx| link_action(this, cx))),
-                        )
+                        .when(link_shown, |this| {
+                            this.mt_1().child(
+                                div()
+                                    .id(("doc-action", row_id))
+                                    .debug_selector(move || format!("doc-action-{row_id}"))
+                                    .role(gpui_kit::Role::Button)
+                                    .aria_label(link_label)
+                                    .tab_index(0)
+                                    .cursor_pointer()
+                                    .text_sm()
+                                    .font_semibold()
+                                    .text_color(link_color)
+                                    .hover(|style| style.underline())
+                                    .child(link_label)
+                                    .on_click(
+                                        cx.listener(move |this, _, _, cx| link_action(this, cx)),
+                                    ),
+                            )
+                        })
                         .when(ready && can_preview, |this| {
                             this.child(
                                 div()
@@ -247,7 +260,8 @@ pub(in crate::ui) fn thumbed_document_chip(
                                         this.preview_downloaded_file(file_id, window, cx);
                                     })),
                             )
-                        }),
+                        })
+                        .children(corner.map(spacer)),
                 ),
         )
         .into_any_element()

@@ -2,8 +2,11 @@
 //! headers above it (via bot, forwarded from, reply quote), the time line
 //! and the comments or replies bar under it.
 
+use super::saved_sender;
 use super::*;
+use crate::ui::bubble_header::ReplyGround;
 use oxi::lang::{keys, tr_with};
+use oxi::style::Shown;
 
 /// The headers that open the bubble of `message`: "via @bot", "Forwarded
 /// from" and the reply quote, top to bottom; `None` without any.
@@ -28,7 +31,7 @@ pub(in crate::ui) fn row_header(
             header,
             thumb,
             pattern,
-            on_fill,
+            ReplyGround::of(look, message.is_outgoing),
             &look.sizes.reply,
             cx,
         )
@@ -47,7 +50,20 @@ pub(in crate::ui) fn row_header(
                 )],
             )
         });
-        forward_header_line(message.id, header, via_bot.clone(), original, on_fill, cx)
+        let forward = &look.sizes.forward;
+        let photo = (forward.photo == Shown::Shown)
+            .then(|| saved_sender::small_photo(&header, forward.text, session, media_roots))
+            .flatten();
+        forward_header_line(
+            message.id,
+            header,
+            via_bot.clone(),
+            original,
+            on_fill,
+            forward,
+            photo,
+            cx,
+        )
     });
     let via_strip = via_bot
         .filter(|_| !has_forward)

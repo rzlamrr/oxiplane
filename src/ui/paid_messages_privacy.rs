@@ -8,11 +8,13 @@
 #![deny(clippy::indexing_slicing)]
 
 use super::app::OxiApp;
-use super::chat_theme::{danger, text_muted, warning};
+use super::chat_theme::{danger, warning};
 use super::paid_messages_state::PriceSlider;
 use super::privacy::{PrivacyEditorTarget, PrivacyExceptionKind};
+use crate::ui::settings_window::rows;
 use crate::ui::status_note::StatusNote;
 use crate::ui::user_error::user_error_for;
+use gpui_kit::assets::IconName;
 use gpui_kit::component::button::*;
 use gpui_kit::component::slider::{Slider, SliderEvent, SliderState};
 use gpui_kit::component::*;
@@ -104,48 +106,25 @@ impl OxiApp {
         let paid_error = session
             .and_then(|s| s.payments.paid_messages.save.user_error())
             .map(str::to_string);
-        let muted = cx.theme().muted_foreground;
         let mut body = div().flex().flex_col().gap_1();
-        body = body.child(
-            div()
-                .text_xs()
-                .font_semibold()
-                .px_1()
-                .text_color(muted)
-                .child(tr(keys::MESSAGES_PRIVACY_SUBTITLE)),
-        );
+        body = body.child(rows::heading(tr(keys::MESSAGES_PRIVACY_SUBTITLE), cx));
         match self.new_chat_settings() {
             Some(NewChatPrivacyState::Ready(settings)) => {
                 body = self.messages_choices(body, settings, can_restrict, cx);
             }
             Some(NewChatPrivacyState::Failed) => {
-                body = body.child(
-                    div()
-                        .text_xs()
-                        .px_2()
-                        .text_color(muted)
-                        .child(tr(keys::Q_MONEY_COULDNT_LOAD_THIS_SETTING)),
-                );
+                body = body.child(rows::note(tr(keys::Q_MONEY_COULDNT_LOAD_THIS_SETTING), cx));
             }
             _ => {
-                body = body.child(
-                    div()
-                        .text_xs()
-                        .px_2()
-                        .text_color(muted)
-                        .child(tr(keys::Q_MONEY_LOADING)),
-                );
+                body = body.child(rows::note(tr(keys::Q_MONEY_LOADING), cx));
             }
         }
         if !can_restrict {
             body = body
-                .child(
-                    div()
-                        .text_xs()
-                        .px_2()
-                        .text_color(muted)
-                        .child(tr(keys::Q_MONEY_RESTRICTING_NEW_CHATS_NEEDS_TELEGRAM)),
-                )
+                .child(rows::note(
+                    tr(keys::Q_MONEY_RESTRICTING_NEW_CHATS_NEEDS_TELEGRAM),
+                    cx,
+                ))
                 .child(
                     Button::new("messages-privacy-premium")
                         .label(tr(keys::MESSAGES_PRIVACY_PREMIUM_BUTTON))
@@ -157,7 +136,7 @@ impl OxiApp {
                 );
         }
         for line in [error, paid_error].into_iter().flatten() {
-            body = body.child(div().text_xs().px_2().text_color(danger()).child(line));
+            body = body.child(rows::note(line, cx).text_color(danger()));
         }
         self.privacy_shell(
             cx,
@@ -179,30 +158,37 @@ impl OxiApp {
         let paid = self.session().map(|s| &s.payments.paid_messages);
         let charge_offered = paid.is_some_and(|p| p.charging_available());
         body = body
-            .child(self.choice_row(
-                cx,
-                "privacy-new-chat-everyone".into(),
+            .child(rows::radio_row(
+                "privacy-new-chat-everyone",
                 tr(keys::MESSAGES_PRIVACY_EVERYONE),
                 None,
+                None,
                 matches!(policy, MessagesPolicy::Everybody) && !charging,
-                |this, cx| this.pick_messages_policy(MessagesPolicy::Everybody, cx),
-            ))
-            .child(self.choice_row(
+                cx.listener(|this, _, _, cx| {
+                    this.pick_messages_policy(MessagesPolicy::Everybody, cx);
+                }),
                 cx,
-                "privacy-new-chat-restricted".into(),
+            ))
+            .child(rows::radio_row(
+                "privacy-new-chat-restricted",
                 tr(keys::MESSAGES_PRIVACY_RESTRICTED),
                 Some(tr(keys::Q_MONEY_NON_CONTACTS_NEED_TELEGRAM_PREMIUM).into()),
+                None,
                 matches!(policy, MessagesPolicy::ContactsAndPremium) && !charging,
-                |this, cx| this.pick_messages_policy(MessagesPolicy::ContactsAndPremium, cx),
+                cx.listener(|this, _, _, cx| {
+                    this.pick_messages_policy(MessagesPolicy::ContactsAndPremium, cx);
+                }),
+                cx,
             ));
         if charge_offered || matches!(policy, MessagesPolicy::Charge(_)) {
-            body = body.child(self.choice_row(
-                cx,
-                "privacy-new-chat-charge".into(),
+            body = body.child(rows::radio_row(
+                "privacy-new-chat-charge",
                 tr(keys::MESSAGES_PRIVACY_CHARGE),
                 Some(tr(keys::Q_MONEY_NON_CONTACTS_PAY_STARS_FOR).into()),
+                None,
                 charging || matches!(policy, MessagesPolicy::Charge(_)),
-                |this, cx| this.open_charge_draft(cx),
+                cx.listener(|this, _, _, cx| this.open_charge_draft(cx)),
+                cx,
             ));
         }
         let per_mille = paid.map_or(oxi::paid_messages::FALLBACK_PER_MILLE, |p| p.per_mille());
@@ -219,7 +205,7 @@ impl OxiApp {
                     .flex()
                     .items_center()
                     .justify_between()
-                    .px_2()
+                    .px_3()
                     .py_1()
                     .child(
                         div()
@@ -243,6 +229,9 @@ impl OxiApp {
         if charge_offered || current_price.is_some() {
             body = body.child(self.remove_fee_row(cx));
         }
+        if current_price.is_some() {
+            body = body.child(self.free_link_row(cx));
+        }
         body
     }
 
@@ -265,7 +254,7 @@ impl OxiApp {
             .flex()
             .flex_col()
             .gap_1()
-            .px_2()
+            .px_3()
             .py_1()
             .child(
                 div()
@@ -353,48 +342,54 @@ impl OxiApp {
             .flex()
             .flex_col()
             .gap_1()
+            .child(rows::link_row(
+                "privacy-new-chat-exceptions",
+                tr(keys::Q_MONEY_EXCEPTIONS_REMOVE_FEE_2),
+                Some(
+                    if count == 0 {
+                        tr(keys::Q_MONEY_ADD).to_string()
+                    } else {
+                        format!("{count} added")
+                    }
+                    .into(),
+                ),
+                cx.listener(move |this, _, _, cx| {
+                    this.privacy
+                        .layer
+                        .open_exceptions(target, PrivacyExceptionKind::Always);
+                    this.privacy.layer.close_exception_picker();
+                    cx.notify();
+                }),
+                cx,
+            ))
+            .child(rows::note(key.exceptions_note(), cx))
+            .into_any_element()
+    }
+
+    /// "Free messages link": your own QR code box, whose pill makes a
+    /// temporary or permanent link that waives the fee, resets it and
+    /// restores the fee (tdesktop `SetupFreeCodes`).
+    fn free_link_row(&self, cx: &mut Context<Self>) -> AnyElement {
+        div()
+            .flex()
+            .flex_col()
+            .gap_1()
             .child(
-                div()
-                    .id("privacy-new-chat-exceptions")
-                    .role(gpui_kit::Role::Button)
-                    .aria_label(tr(keys::Q_MONEY_EXCEPTIONS_REMOVE_FEE))
-                    .tab_index(0)
-                    .cursor_pointer()
-                    .flex()
-                    .items_center()
-                    .justify_between()
-                    .px_2()
-                    .py_1()
-                    .rounded_md()
-                    .child(
-                        div()
-                            .text_sm()
-                            .child(tr(keys::Q_MONEY_EXCEPTIONS_REMOVE_FEE_2)),
-                    )
-                    .child(
-                        div()
-                            .text_xs()
-                            .text_color(text_muted())
-                            .child(if count == 0 {
-                                tr(keys::Q_MONEY_ADD).to_string()
-                            } else {
-                                format!("{count} added")
-                            }),
-                    )
-                    .on_click(cx.listener(move |this, _, _, cx| {
-                        this.privacy
-                            .layer
-                            .open_exceptions(target, PrivacyExceptionKind::Always);
-                        this.privacy.layer.close_exception_picker();
-                        cx.notify();
-                    })),
+                div().flex().child(
+                    Button::new("privacy-new-chat-free-link")
+                        .label(tr(keys::Q_MONEY_FREE_MESSAGES_LINK))
+                        .icon(IconName::QrCode)
+                        .ghost()
+                        .small()
+                        .on_click(cx.listener(|this, _, _, cx| this.open_own_qr_box(cx))),
+                ),
             )
             .child(
                 div()
                     .text_xs()
                     .px_2()
                     .text_color(cx.theme().muted_foreground)
-                    .child(PrivacySettingKey::AllowUnpaidMessages.exceptions_note()),
+                    .child(tr(keys::Q_MONEY_FREE_MESSAGES_LINK_ABOUT)),
             )
             .into_any_element()
     }

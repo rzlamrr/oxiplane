@@ -59,6 +59,10 @@ impl Shape {
             self.sidebar_bottom_padding = self.sidebar_vertical_padding;
         }
 
+        if !changes.is_written("chat_list.icon.set") {
+            self.chat_list_icon_set = self.icon_set;
+        }
+
         // Text is never cut: a line is at least as high as 16 is for 14, and
         // the counter as its number.
         let least_line = self.chat_sizes().least_line();
@@ -139,11 +143,12 @@ impl Shape {
         self.apply_message_rules(changes);
         self.apply_menu_rules(changes);
 
+        let title_bar = self.least_title_bar();
         changes.grow(
             "title_bar.height",
             &mut self.title_bar_height,
-            self.controls.icon_button(),
-            &["controls.size"],
+            title_bar,
+            &["controls.size", "title_bar.buttons"],
             keys::Q_STYLE_WHY_TITLE_BAR,
         );
         self.apply_bar_rules(changes);
@@ -151,6 +156,18 @@ impl Shape {
     }
 
     fn apply_message_rules(&mut self, changes: &mut Changes<'_>) {
+        if !changes.is_written("message.code_block.fill") {
+            self.message_code_block_fill = self.message_code_fill;
+        }
+        if !changes.is_written("message.album.edge") {
+            self.message_album_edge = self.message_media_edge;
+        }
+        if !changes.is_written("message.time.color.outgoing") {
+            self.message_time_outgoing_color = self.message_time_color;
+        }
+        if !changes.is_written("message.time.color.incoming") {
+            self.message_time_incoming_color = self.message_time_color;
+        }
         // `auto` is a height too: it becomes a number where it is too low.
         let (mut line, least) = (self.message_line(), self.least_message_line());
         if line < least {

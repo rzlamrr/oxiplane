@@ -114,6 +114,7 @@ impl LastPreview {
             style: ChatPreviewStyle::default(),
             sender: String::new(),
             thumb: None,
+            forwarded: false,
             message,
             filter: None,
         }
@@ -139,21 +140,14 @@ pub struct LastPreview {
     /// before the preview text, as Telegram Desktop does. Never set for
     /// secret or spoiler photos.
     pub thumb: Option<std::sync::Arc<crate::telegram::envelope::MiniThumbnail>>,
+    /// It was forwarded from somewhere.
+    pub forwarded: bool,
     /// Identity, date and direction of `chat.last_message` for the row's
     /// timestamp and outgoing receipt.
     pub message: ChatLastMessage,
     /// The message as message filters see it, and whether they hide it:
     /// the accessors below then answer as for no text.
     pub filter: Option<super::session_filters::PreviewFilter>,
-}
-
-/// A chat's place in the main or archive list: TDLib's order and whether it
-/// is pinned there. A chat that is not in a list holds none, so a removal
-/// leaves no stale order or pin behind.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct ListPosition {
-    pub order: i64,
-    pub is_pinned: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -170,12 +164,10 @@ pub struct ChatSummary {
     /// `chatListArchive` placement (a non-zero `chatPosition`; the
     /// add/remove-from-list updates track `chat.chat_lists`, not rows).
     pub archive: Option<ListPosition>,
-    /// `chatListFolder` membership: folder id → TDLib order
+    /// `chatListFolder` membership: folder id → the chat's place there
     /// (`updateNewChat` / `updateChatPosition` / `updateChatLastMessage` /
     /// `updateChatDraftMessage` positions; order 0 removes the entry).
-    /// `is_pinned` is not tracked — pinned folder chats already sort first
-    /// by order.
-    pub folder_positions: BTreeMap<i32, i64>,
+    pub folder_positions: BTreeMap<i32, ListPosition>,
     /// `chat.notification_settings` / `updateChatNotificationSettings`.
     pub notification_settings: ChatNotificationSettings,
     /// The last message as the sidebar row shows it (`updateChatLastMessage`);
@@ -363,15 +355,6 @@ impl OwnMember {
 }
 
 impl ChatSummary {
-    /// The chat's place in the archive (`archived`) or the main list.
-    pub fn position_mut(&mut self, archived: bool) -> Option<&mut ListPosition> {
-        if archived {
-            self.archive.as_mut()
-        } else {
-            self.main.as_mut()
-        }
-    }
-
     pub fn in_main_list(&self) -> bool {
         self.main.is_some()
     }
@@ -396,15 +379,6 @@ impl ChatSummary {
 
     pub fn archive_is_pinned(&self) -> bool {
         self.archive.is_some_and(|position| position.is_pinned)
-    }
-
-    /// Whether the chat is pinned in the list (`main` or `archive`).
-    pub fn is_pinned_in(&self, archived: bool) -> bool {
-        if archived {
-            self.archive_is_pinned()
-        } else {
-            self.is_pinned()
-        }
     }
 
     /// `(count, is_dot)` for a row's unread badge, or `None` when it shows
@@ -457,6 +431,11 @@ impl ChatSummary {
         &self,
     ) -> Option<&std::sync::Arc<crate::telegram::envelope::MiniThumbnail>> {
         self.shown_last().and_then(|last| last.thumb.as_ref())
+    }
+
+    /// Whether the last message was forwarded.
+    pub fn last_is_forwarded(&self) -> bool {
+        self.last.as_ref().is_some_and(|last| last.forwarded)
     }
 
     /// Identity, date and direction of the last message.

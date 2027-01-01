@@ -32,7 +32,7 @@ mod oxi_settings;
 mod pages;
 mod privacy;
 pub(in crate::ui) mod rows;
-mod scale;
+pub(in crate::ui) mod scale;
 mod search;
 mod sidebar;
 mod view_scroll;

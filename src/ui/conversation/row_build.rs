@@ -8,12 +8,12 @@
 use super::*;
 use crate::ui::history_row::{ChromeSpot, HistoryRow, HistoryRowInputs};
 
-/// Who a row is from: (outgoing, sender) of its first message.
+/// Who a row is from: (drawn as yours, sender) of its first message.
 pub(in crate::ui) type Identity = (bool, Option<MessageSender>);
 
 pub(super) fn identity(row: &HistoryRow) -> Option<Identity> {
     row.first_message()
-        .map(|message| (message.is_outgoing, message.sender))
+        .map(|message| (row.chrome().outgoing, message.sender))
 }
 
 fn day_of(date: i32) -> i64 {
@@ -110,9 +110,11 @@ impl OxiApp {
             .map(|group| match group {
                 oxi::album::HistoryGroup::Album { messages, .. } => messages
                     .first()
-                    .map(|m| (m.is_outgoing, m.sender))
+                    .map(|m| (build.chrome.outgoing(m), m.sender))
                     .unwrap_or((false, None)),
-                oxi::album::HistoryGroup::Single(message) => (message.is_outgoing, message.sender),
+                oxi::album::HistoryGroup::Single(message) => {
+                    (build.chrome.outgoing(message), message.sender)
+                }
             })
             .chain(below)
             .collect();
@@ -130,7 +132,7 @@ impl OxiApp {
         drop(groups);
         let mut owned = messages.into_iter();
         let mut spot_of = |message: &HistoryMessage, next_same_sender: bool, with_headers: bool| {
-            let identity = (message.is_outgoing, message.sender);
+            let identity = (build.chrome.outgoing(message), message.sender);
             let sender_changed = previous != Some(identity);
             previous = Some(identity);
             ChromeSpot {
@@ -140,15 +142,23 @@ impl OxiApp {
             }
         };
         let now = oxi::local_time::civil_local(oxi::local_time::now_unix());
-        let mut day_label = |date: i32| {
+        let mut day_info = |date: i32| -> (Option<i64>, Option<String>) {
             if date <= 0 {
-                return None;
+                return (None, None);
             }
             let civil = oxi::local_time::civil_local(i64::from(date));
             let day = civil.day_number();
-            (previous_day.replace(day) != Some(day))
-                .then(|| oxi::local_time::day_label(&civil, &now))
+            if previous_day.replace(day) != Some(day) {
+                (Some(day), Some(oxi::local_time::day_label(&civil, &now)))
+            } else {
+                (None, None)
+            }
         };
+        let has_vanishing = self
+            .history
+            .vanishing
+            .try_borrow()
+            .is_ok_and(|list| !list.is_empty());
         for (index, (album, len)) in spans.into_iter().enumerate() {
             let next_same_sender = identities
                 .get(index + 1)
@@ -163,7 +173,7 @@ impl OxiApp {
                     // its headers open the album.
                     let spot = spot_of(first, next_same_sender, true);
                     let chrome = Box::new(build.chrome.chrome(first, spot));
-                    let day_label = day_label(first.date);
+                    let (day_number, day_label) = day_info(first.date);
                     let unread_divider = first_unread(first);
                     rows.push(HistoryRow::Album {
                         album_id,
@@ -172,6 +182,7 @@ impl OxiApp {
                         chrome_stamp: build.epoch,
                         spot,
                         day_label,
+                        day_number,
                         unread_divider,
                     })
                 }
@@ -181,7 +192,7 @@ impl OxiApp {
                     };
                     let spot = spot_of(&message, next_same_sender, true);
                     let chrome = build.chrome.chrome(&message, spot);
-                    let row_day_label = day_label(message.date);
+                    let (row_day_number, row_day_label) = day_info(message.date);
                     let row_unread_divider = first_unread(&message);
                     rows.push(HistoryRow::Single(Box::new(HistoryRowInputs {
                         chrome,
@@ -193,13 +204,15 @@ impl OxiApp {
                             && row_day_label.is_none()
                             && !row_unread_divider,
                         day_label: row_day_label,
+                        day_number: row_day_number,
                         unread_divider: row_unread_divider,
                         fact_check_expanded: self
                             .chat_ui
                             .fact_check_expanded
                             .contains(&message.id.0),
                         is_secret: build.is_secret,
-                        vanishing: self.vanish_progress(message.chat_id, message.id).is_some(),
+                        vanishing: has_vanishing
+                            && self.vanish_progress(message.chat_id, message.id).is_some(),
                         message,
                     })));
                 }
@@ -220,7 +233,8 @@ impl OxiApp {
     pub(super) fn streaming_bot_row(&self, seed: &RowSeed, build: &RowBuild) -> Option<HistoryRow> {
         let message = self.streaming_bot_message()?;
         let spot = ChromeSpot {
-            sender_changed: seed.previous != Some((message.is_outgoing, message.sender)),
+            sender_changed: seed.previous
+                != Some((build.chrome.outgoing(&message), message.sender)),
             next_same_sender: true,
             with_headers: false,
         };
@@ -233,6 +247,7 @@ impl OxiApp {
             run_start: spot.sender_changed,
             joined_above: !spot.sender_changed,
             day_label: None,
+            day_number: None,
             unread_divider: false,
             fact_check_expanded: false,
             is_secret: false,

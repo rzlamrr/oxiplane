@@ -87,16 +87,8 @@ impl Session {
         self.apply_sticker_creator_ok(pending);
         self.apply_gift_market_ok(pending);
         self.apply_stories_ok(pending);
-        // A page of a direct messages chat's conversations answered: the
-        // next one may be asked.
-        if let Some(pending) =
-            pending.filter(|p| p.purpose == RequestPurpose::LoadDirectMessagesChatTopics)
-            && let Some(chat_id) = pending.chat_id
-        {
-            self.threads
-                .direct
-                .page_answered(chat_id.0, Some(pending.id));
-        }
+        self.apply_direct_topics_page_ok(pending);
+        self.apply_unpaid_token_ok(pending);
         self.apply_share_theme_ok(pending);
         self.apply_group_type_ok(pending);
         self.apply_ai_compose_ok(pending);
@@ -668,17 +660,13 @@ impl Session {
         {
             self.commit_viewed(chat_id, viewed.id);
         }
-        // Phase D3b: `setChatMemberStatus` confirmed. TDLib sends
-        // `updateChatMember` to bots only (td_api.tl), so the change
-        // is ours to apply: the cached admin list and the member's
-        // rights are dropped and the lists go `Stale`, which the poll turns
-        // into a refetch of what is on screen.
-        if let Some(RequestPurpose::Groups(GroupsPurpose::SetChatMemberStatus { user_id, .. })) =
-            pending.map(|p| p.purpose)
-            && let Some(chat_id) = pending.and_then(|p| p.chat_id)
+        // Phase D3b: `setChatMemberStatus` confirmed.
+        if let Some(pending) = pending
+            && let RequestPurpose::Groups(GroupsPurpose::SetChatMemberStatus { user_id, kind }) =
+                pending.purpose
+            && let Some(chat_id) = pending.chat_id
         {
-            self.groups.admin_rights.remove(&(chat_id.0, user_id));
-            self.groups.members_changed(chat_id.0);
+            self.confirm_member_status(chat_id, pending.id, user_id, kind);
         }
         // Slice G1: `setChatMemberTag` confirmed — the custom
         // title itself arrives via `updateChatMember`; drop

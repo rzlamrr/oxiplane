@@ -25,7 +25,7 @@ Updates are found by a weekly watch, filed as issues, and integrated in small PR
 | `native:ffmpeg` | FFmpeg release tags | `TAG` in `scripts/build-ffmpeg.sh` |
 | `native:thorvg` | thorvg/thorvg releases | `tag` in `third_party/thorvg/VERSION` |
 | `native:rust` | rust-lang/rust releases | `rust-toolchain.toml` |
-| `actions` | latest release of every action in `.github/workflows` | `uses:` refs |
+| `actions` | latest release of every action in `.github/workflows` and `.github/actions` | `uses:` refs |
 
 Why a custom check and no Dependabot: one inbox and one format for everything, no PR
 noise, and no bot that could bump the pinned or vendored GPUI family on its own.
@@ -110,7 +110,7 @@ the `=` pinned crates. Updates there are deliberate and visually verified.
   `scripts/build-tgcalls.sh` to the ones tdesktop's `dev` uses, check that
   Quill's patches in `native/quill-calls/patches` still apply, and run the
   quill-calls workflow (docs/decisions/tgcalls-engine.md).
-- **zbus 5** stays next to zbus 6 until ksni, accesskit_unix, atspi and ashpd 0.13 are on 6;
+- **zbus 5** stays next to zbus 6 until accesskit_unix, atspi and ashpd 0.13 are on 6;
   fixes for it still come out as 5.19.x. `cargo test --lib dbus_header` (Linux) checks that
   messages with fields and flags it does not know do not close the connection
   (RUSTSEC-2026-0724).

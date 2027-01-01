@@ -143,7 +143,7 @@ impl Command {
         }
         if !call {
             match word {
-                "install-skill" => return Self::Builtin(&["dir"]),
+                "install-skill" | "install-style-skill" => return Self::Builtin(&["dir"]),
                 "connect" | "describe" | "guide" | "help" | "install-command" | "setup-prompt" => {
                     return Self::Builtin(&[]);
                 }
@@ -607,6 +607,8 @@ Commands:
   install-command
                 Put the oxi command on your PATH (oxi-cli on Windows)
   install-skill Install the Oxiplane skill for Claude Code
+  install-style-skill
+                Install the skill that makes style files; no Agent access needed
   setup-prompt  A prompt that tells an AI agent how to connect to Oxiplane
   connect       Set up Claude Code, Claude Desktop or Cursor
   help <cmd>    Help for a command or tool
@@ -711,6 +713,17 @@ or to DIR. Running it again updates files you haven't changed. If you edited
 one, it shows the difference and keeps your version; --force replaces it
 and saves yours as <file>.bak, or <file>.2.bak and up when an older backup
 is there. --print writes SKILL.md to the terminal.
+"
+        }
+        "install-style-skill" => {
+            "oxi agent install-style-skill [--dir DIR] [--force] [--print]
+
+Writes the skill for making .oxi-style files (SKILL.md and style-files.md,
+the guide of this Oxiplane's version) to ~/.claude/skills/oxi-style, or to
+DIR. It works when Oxiplane is not running and Agent access is off. Running it
+again updates files you haven't changed; --force replaces edited ones and
+saves yours as <file>.bak. --print writes SKILL.md and then the guide to the
+terminal.
 "
         }
         "connect" => {

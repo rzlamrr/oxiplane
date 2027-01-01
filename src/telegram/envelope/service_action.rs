@@ -286,6 +286,8 @@ pub enum ServiceAction {
         enabled: bool,
         stars: i64,
     },
+    /// The sender used the other user's free messages link.
+    UnpaidMessagesAllowedByLink,
     ChecklistDone {
         checklist_message_id: i64,
         done: usize,
@@ -367,7 +369,7 @@ pub enum ServiceAction {
         stars: i64,
         locked: Vec<PaidMediaPreview>,
         unlocked: Vec<MessageContent>,
-        caption: String,
+        caption: PaidCaption,
     },
     /// `messageTonWalletTransfer`: a service line with a transfer card
     /// under it (`crate::ton_wallet`, read-only).
@@ -844,6 +846,7 @@ impl ServiceAction {
                 enabled: flag(value, "is_enabled"),
                 stars: i(value, "paid_message_star_count"),
             },
+            "messageUnpaidMessagesAllowedByLink" => A::UnpaidMessagesAllowedByLink,
             "messageChecklistTasksDone" => A::ChecklistDone {
                 checklist_message_id: i(value, "checklist_message_id"),
                 done: ids(value, "marked_as_done_task_ids").len(),
@@ -980,12 +983,7 @@ impl ServiceAction {
                 stars: i(value, "star_count"),
                 locked: paid_media_previews(value),
                 unlocked: Vec::new(),
-                caption: value
-                    .get("caption")
-                    .and_then(|caption| caption.get("text"))
-                    .and_then(Value::as_str)
-                    .unwrap_or("")
-                    .to_string(),
+                caption: PaidCaption::from_td(value),
             },
             "messageTonWalletTransfer" => A::TonWalletTransfer(Box::new(
                 crate::ton_wallet::TonWalletTransfer::from_td(value),

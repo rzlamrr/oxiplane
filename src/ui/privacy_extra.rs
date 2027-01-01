@@ -9,13 +9,13 @@ use super::app::OxiApp;
 use super::chat_theme::{danger, text_muted};
 use super::privacy::PrivacyEditorTarget;
 use super::shell::{DialogKind, OxiShell};
+use crate::ui::settings_window::rows;
 use crate::ui::status_note::StatusNote;
 use crate::ui::user_error::user_error_for;
 use gpui_kit::component::button::*;
 use gpui_kit::component::checkbox::Checkbox;
 use gpui_kit::component::dialog::Dialog;
 use gpui_kit::component::input::{Input, InputContentType, InputState, Textarea, TextareaState};
-use gpui_kit::component::switch::Switch;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
@@ -75,49 +75,6 @@ impl PrivacyUi {
 }
 
 impl OxiApp {
-    /// A radio-style row: a dot, a label, an optional second line.
-    #[allow(clippy::too_many_arguments)]
-    pub(super) fn choice_row(
-        &self,
-        cx: &mut Context<Self>,
-        id: String,
-        label: &'static str,
-        about: Option<String>,
-        selected: bool,
-        on_pick: impl Fn(&mut OxiApp, &mut Context<OxiApp>) + 'static,
-    ) -> AnyElement {
-        let mut text = div().flex().flex_col().child(div().text_sm().child(label));
-        if let Some(about) = about {
-            text = text.child(
-                div()
-                    .text_xs()
-                    .text_color(cx.theme().muted_foreground)
-                    .child(about),
-            );
-        }
-        div()
-            .id(id)
-            .role(gpui_kit::Role::Button)
-            .aria_label(label)
-            .tab_index(0)
-            .cursor_pointer()
-            .flex()
-            .items_center()
-            .gap_2()
-            .px_2()
-            .py_1()
-            .rounded_md()
-            .bg(if selected {
-                cx.theme().accent.opacity(0.15)
-            } else {
-                cx.theme().background
-            })
-            .child(div().text_xs().child(if selected { "●" } else { "○" }))
-            .child(text)
-            .on_click(cx.listener(move |this, _, _, cx| on_pick(this, cx)))
-            .into_any_element()
-    }
-
     /// The "find me by my number" choice under a hidden phone number.
     pub(super) fn find_by_number_block(&self, cx: &mut Context<Self>) -> AnyElement {
         let key = PrivacySettingKey::AllowFindingByPhoneNumber;
@@ -128,14 +85,7 @@ impl OxiApp {
             .and_then(|st| st.detail())
             .and_then(|d| d.who);
         let mut block = div().flex().flex_col().gap_1().mt_2();
-        block = block.child(
-            div()
-                .text_xs()
-                .font_semibold()
-                .px_1()
-                .text_color(cx.theme().muted_foreground)
-                .child(key.label()),
-        );
+        block = block.child(rows::heading(key.label(), cx));
         for &who in key.options() {
             block = block.child(self.privacy_radio_row(cx, target, who, current));
         }
@@ -166,15 +116,7 @@ impl OxiApp {
             settings.show_gift_button,
             |g, on| g.show_gift_button = on,
         ));
-        block = block.child(
-            div()
-                .text_xs()
-                .font_semibold()
-                .px_1()
-                .mt_1()
-                .text_color(cx.theme().muted_foreground)
-                .child(tr(keys::EDIT_PRIVACY_GIFTS_TYPES)),
-        );
+        block = block.child(rows::heading(tr(keys::EDIT_PRIVACY_GIFTS_TYPES), cx));
         let types: [(
             &'static str,
             &'static str,
@@ -215,17 +157,14 @@ impl OxiApp {
         for (id, label, on, apply) in types {
             block = block.child(self.gift_switch(cx, id, label, None, on, apply));
         }
-        block = block.child(
-            div()
-                .text_xs()
-                .px_2()
-                .text_color(cx.theme().muted_foreground)
-                .child(if premium {
-                    tr(keys::EDIT_PRIVACY_GIFTS_TYPES_ABOUT)
-                } else {
-                    tr(keys::Q_PREFS_CHOOSE_THE_TYPES_OF_GIFTS)
-                }),
-        );
+        block = block.child(rows::note(
+            if premium {
+                tr(keys::EDIT_PRIVACY_GIFTS_TYPES_ABOUT)
+            } else {
+                tr(keys::Q_PREFS_CHOOSE_THE_TYPES_OF_GIFTS)
+            },
+            cx,
+        ));
         if let Some(line) = error {
             block = block.child(div().text_xs().px_2().text_color(danger()).child(line));
         }
@@ -241,32 +180,16 @@ impl OxiApp {
         on: bool,
         apply: fn(&mut GiftSettings, bool),
     ) -> AnyElement {
-        let mut text = div().flex().flex_col().child(div().text_sm().child(label));
-        if let Some(about) = about {
-            text = text.child(
-                div()
-                    .text_xs()
-                    .text_color(cx.theme().muted_foreground)
-                    .child(about),
-            );
-        }
-        div()
-            .flex()
-            .items_center()
-            .justify_between()
-            .gap_2()
-            .px_2()
-            .py_1()
-            .child(text)
-            .child(
-                Switch::new(id)
-                    .checked(on)
-                    .accessibility_label(label)
-                    .on_click(cx.listener(move |this, &next: &bool, _, cx| {
-                        this.update_gift_settings(|g| apply(g, next), cx);
-                    })),
-            )
-            .into_any_element()
+        rows::switch_row(
+            id,
+            label,
+            about,
+            on,
+            cx.listener(move |this, &next: &bool, _, cx| {
+                this.update_gift_settings(|g| apply(g, next), cx);
+            }),
+            cx,
+        )
     }
 
     pub(super) fn update_gift_settings(
@@ -316,54 +239,17 @@ impl OxiApp {
                 .error(PrivacyControl::Sensitive)
                 .map(str::to_string)
         });
-        let mut section = div().flex().flex_col().gap_1();
-        let heading = div()
-            .text_sm()
-            .font_semibold()
-            .px_1()
-            .child(tr(keys::Q_PREFS_SECURITY_AND_CONTENT))
-            .into_any_element();
-        section = section.child(self.setting_stand_in(
-            !can_ignore,
-            &["privacy.sensitive_content"],
-            heading,
-            cx,
-        ));
+        let mut section: Vec<AnyElement> = Vec::new();
         if can_ignore {
-            section = section.child(
-                self.setting_spot(
-                    &["privacy.sensitive_content"],
-                    div()
-                        .flex()
-                        .items_center()
-                        .justify_between()
-                        .gap_2()
-                        .px_2()
-                        .py_1()
-                        .child(
-                            div()
-                                .min_w_0()
-                                .flex()
-                                .flex_col()
-                                .child(div().text_sm().child(tr(keys::Q_PREFS_SHOW_18_CONTENT)))
-                                .child(
-                                    div()
-                                        .text_xs()
-                                        .text_color(cx.theme().muted_foreground)
-                                        .child(tr(keys::SETTINGS_SENSITIVE_ABOUT)),
-                                ),
-                        )
-                        .child(
-                            Switch::new("privacy-sensitive-content")
-                                .checked(ignore)
-                                .accessibility_label(tr(keys::Q_PREFS_SHOW_18_CONTENT))
-                                .on_click(cx.listener(|this, &on: &bool, _, cx| {
-                                    this.toggle_sensitive_content(on, cx);
-                                })),
-                        ),
-                    cx,
-                ),
+            let switch = rows::switch_row(
+                "privacy-sensitive-content",
+                tr(keys::Q_PREFS_SHOW_18_CONTENT),
+                Some(tr(keys::SETTINGS_SENSITIVE_ABOUT)),
+                ignore,
+                cx.listener(|this, &on: &bool, _, cx| this.toggle_sensitive_content(on, cx)),
+                cx,
             );
+            section.push(self.setting_spot(&["privacy.sensitive_content"], switch, cx));
         }
         let prefs = file_prefs::current();
         let summary = if prefs.no_warning_extensions.is_empty() && prefs.ip_reveal_warning {
@@ -371,42 +257,22 @@ impl OxiApp {
         } else {
             format!("{} trusted", prefs.no_warning_extensions.len())
         };
-        section = section.child(
-            self.setting_spot(
-                &["privacy.file_open"],
-                div()
-                    .id("privacy-file-open")
-                    .role(gpui_kit::Role::Button)
-                    .aria_label(tr(keys::Q_PREFS_FILE_OPEN_CONFIRMATIONS))
-                    .tab_index(0)
-                    .cursor_pointer()
-                    .flex()
-                    .items_center()
-                    .justify_between()
-                    .px_2()
-                    .py_1()
-                    .rounded_md()
-                    .child(
-                        div()
-                            .text_sm()
-                            .child(tr(keys::Q_PREFS_FILE_OPEN_CONFIRMATIONS)),
-                    )
-                    .child(
-                        div()
-                            .text_xs()
-                            .text_color(cx.theme().muted_foreground)
-                            .child(summary),
-                    )
-                    .on_click(cx.listener(|this, _, window, cx| {
-                        this.open_file_open_editor(window, cx);
-                    })),
-                cx,
-            ),
+        let file_open = rows::link_row(
+            "privacy-file-open",
+            tr(keys::Q_PREFS_FILE_OPEN_CONFIRMATIONS),
+            Some(summary.into()),
+            cx.listener(|this, _, window, cx| this.open_file_open_editor(window, cx)),
+            cx,
         );
+        // Without the 18+ switch this row stands in for it.
+        let file_open =
+            self.setting_stand_in(!can_ignore, &["privacy.sensitive_content"], file_open, cx);
+        section.push(self.setting_spot(&["privacy.file_open"], file_open, cx));
+        section.push(self.message_widgets_section(cx));
         if let Some(line) = error {
-            section = section.child(div().text_xs().px_2().text_color(danger()).child(line));
+            section.push(rows::note(line, cx).text_color(danger()).into_any_element());
         }
-        section.into_any_element()
+        rows::group(Some(tr(keys::Q_PREFS_SECURITY_AND_CONTENT)), section).into_any_element()
     }
 
     /// `setOption(ignore_sensitive_content_restrictions)`. Live: TDLib
@@ -448,61 +314,32 @@ impl OxiApp {
             .flex()
             .flex_col()
             .gap_2()
+            .child(rows::heading(tr(keys::SETTINGS_EDIT_EXTENSIONS), cx))
             .child(
-                div()
-                    .text_xs()
-                    .font_semibold()
-                    .px_1()
-                    .text_color(cx.theme().muted_foreground)
-                    .child(tr(keys::SETTINGS_EDIT_EXTENSIONS)),
+                div().px_3().child(
+                    Textarea::new(&self.privacy.extra.file_ext_input)
+                        .aria_label(tr(keys::SETTINGS_EDIT_EXTENSIONS))
+                        .h(px(72.)),
+                ),
             )
-            .child(
-                Textarea::new(&self.privacy.extra.file_ext_input)
-                    .aria_label(tr(keys::SETTINGS_EDIT_EXTENSIONS))
-                    .h(px(72.)),
-            )
-            .child(
-                div()
-                    .text_xs()
-                    .px_1()
-                    .text_color(cx.theme().muted_foreground)
-                    .child(tr(keys::SETTINGS_EDIT_EXTENSIONS_ABOUT)),
-            )
-            .child(
-                div()
-                    .flex()
-                    .items_center()
-                    .justify_between()
-                    .gap_2()
-                    .px_1()
-                    .child(
-                        div()
-                            .min_w_0()
-                            .flex()
-                            .flex_col()
-                            .child(div().text_sm().child(tr(keys::SETTINGS_EDIT_IP_CONFIRM)))
-                            .child(
-                                div()
-                                    .text_xs()
-                                    .text_color(cx.theme().muted_foreground)
-                                    .child(tr(keys::SETTINGS_EDIT_IP_CONFIRM_ABOUT)),
-                            ),
-                    )
-                    .child(
-                        Switch::new("privacy-ip-reveal")
-                            .checked(ip)
-                            .accessibility_label(tr(keys::SETTINGS_EDIT_IP_CONFIRM))
-                            .on_click(cx.listener(|this, &on: &bool, _, cx| {
-                                this.privacy.extra.file_open_ip_draft = on;
-                                cx.notify();
-                            })),
-                    ),
-            )
+            .child(rows::note(tr(keys::SETTINGS_EDIT_EXTENSIONS_ABOUT), cx))
+            .child(rows::switch_row(
+                "privacy-ip-reveal",
+                tr(keys::SETTINGS_EDIT_IP_CONFIRM),
+                Some(tr(keys::SETTINGS_EDIT_IP_CONFIRM_ABOUT)),
+                ip,
+                cx.listener(|this, &on: &bool, _, cx| {
+                    this.privacy.extra.file_open_ip_draft = on;
+                    cx.notify();
+                }),
+                cx,
+            ))
             .child(
                 div()
                     .flex()
                     .justify_end()
                     .gap_2()
+                    .px_3()
                     .child(
                         Button::new("privacy-file-open-cancel")
                             .label(tr(keys::CANCEL))

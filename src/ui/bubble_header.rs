@@ -5,6 +5,7 @@
 
 use super::app::OxiApp;
 use super::pressable::PressableDiv;
+use super::synthetic::BubbleLook;
 use super::*;
 use crate::ui::status_note::StatusNote;
 use gpui_kit::component::tooltip::Tooltip;
@@ -22,6 +23,39 @@ use std::path::PathBuf;
 /// Telegram Desktop `historyReplyPreview`.
 const REPLY_THUMB: f32 = oxi::bubble_layout::REPLY_PREVIEW as f32;
 
+/// What a reply strip stands on, which decides its fill and its ink.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum ReplyGround {
+    /// In your own bubble, on its accent fill.
+    OutgoingBubble,
+    /// In any other bubble.
+    Bubble,
+    /// No bubble under it (a sticker, a round video, big emoji, dice, or
+    /// bubbles switched off): the strip lies on the chat's background.
+    Wallpaper,
+}
+
+impl ReplyGround {
+    /// The ground of a row drawn with `look`; `plain` is what draws no bubble.
+    pub(super) fn of(look: &BubbleLook, outgoing: bool) -> Self {
+        match (look.plain, outgoing) {
+            (true, _) => Self::Wallpaper,
+            (false, true) => Self::OutgoingBubble,
+            (false, false) => Self::Bubble,
+        }
+    }
+
+    /// The strip's fill: a tint of the sender's `color` over a bubble, and on
+    /// a wallpaper, which a tint would be lost on, a service pill that `body`
+    /// text is read on.
+    pub(super) fn fill(self, color: Hsla, body: Hsla, background: Hsla, secondary: Hsla) -> Hsla {
+        match self {
+            Self::OutgoingBubble | Self::Bubble => color.opacity(0.1),
+            Self::Wallpaper => super::style_look::reply_pill(background, secondary, body),
+        }
+    }
+}
+
 /// The strip above a reply's text: the replied-to sender's name in their
 /// color, a media thumbnail, and the quote or a one-line preview. A click
 /// jumps to the original.
@@ -32,11 +66,12 @@ pub(super) fn reply_header_strip(
     // The still of the custom emoji repeated behind the strip, if the
     // replied sender has one and it is downloaded.
     pattern: Option<PathBuf>,
-    on_fill: bool,
+    ground: ReplyGround,
     sizes: &oxi::style::ReplySizes,
     cx: &mut Context<OxiApp>,
 ) -> AnyElement {
     let plain = oxi::oxi::display::current().plain_replies;
+    let on_fill = ground == ReplyGround::OutgoingBubble;
     let color = if on_fill {
         text_on_fill().into()
     } else {
@@ -107,7 +142,10 @@ pub(super) fn reply_header_strip(
         .rounded(super::chrome::list_parts::corner(sizes.corner, cx.theme()))
         .border_l(px(sizes.line))
         .border_color(color)
-        .when(!plain, |this| this.bg(color.opacity(0.1)))
+        .when(!plain, |this| {
+            this.bg(ground.fill(color, body, cx.theme().background, cx.theme().secondary))
+        })
+        .debug_selector(move || format!("reply-strip-{ground:?}-{}", row_id.0))
         .when_some(pattern, |this, (path, rgb)| {
             this.child(super::reply_pattern::layer(path, rgb, header.is_quote))
         })
@@ -205,17 +243,25 @@ pub(super) fn forward_header_line(
     via_bot: Option<String>,
     original_date: Option<String>,
     on_fill: bool,
+    look: &oxi::style::ForwardLook,
+    // The small picture before the name, where the style has one.
+    photo: Option<AnyElement>,
     cx: &mut Context<OxiApp>,
 ) -> AnyElement {
+    let accented = look.color == oxi::style::ForwardColor::Accent;
     let color: Hsla = if on_fill {
         text_on_fill().into()
+    } else if accented {
+        accent().into()
     } else {
         header
             .accent
             .map(super::chat_theme::peer_name_color)
             .unwrap_or_else(|| accent().into())
     };
-    let muted: Hsla = if on_fill {
+    let muted: Hsla = if accented {
+        color
+    } else if on_fill {
         Hsla::from(text_on_fill()).opacity(0.75)
     } else {
         text_muted().into()
@@ -292,11 +338,15 @@ pub(super) fn forward_header_line(
         .flex_wrap()
         .items_baseline()
         .gap_x_1()
-        .text_sm()
+        .map(|line| match look.text {
+            Some(size) => line.text_size(px(size)),
+            None => line.text_sm(),
+        })
         .when(rtl, |this| this.flex_row_reverse())
         .when_some(label, |this, label| {
             this.child(div().text_color(muted).child(label))
         })
+        .when_some(photo, |this, photo| this.child(photo))
         .child(name_el)
         .when_some(via, |this, via| {
             this.child(div().text_color(muted).child(via))
@@ -386,5 +436,34 @@ mod forward_line_tests {
         ));
         assert!(forward_line_is_rtl(None, "הודעה שהועברה", None));
         assert!(!forward_line_is_rtl(None, "Forwarded message", None));
+    }
+}
+
+#[cfg(test)]
+mod reply_ground_tests {
+    use super::ReplyGround;
+    use crate::ui::synthetic::BubbleLook;
+    use gpui_kit::{Hsla, rgb};
+
+    #[test]
+    fn a_strip_in_a_bubble_keeps_its_tint() {
+        let color = Hsla::from(rgb(0x0969da));
+        for ground in [ReplyGround::Bubble, ReplyGround::OutgoingBubble] {
+            assert_eq!(ground.fill(color, color, color, color), color.opacity(0.1));
+        }
+    }
+
+    #[test]
+    fn only_a_row_without_a_bubble_is_on_the_wallpaper() {
+        let drawn = BubbleLook::demo();
+        let plain = BubbleLook {
+            plain: true,
+            ..BubbleLook::demo()
+        };
+        assert_eq!(ReplyGround::of(&drawn, false), ReplyGround::Bubble);
+        assert_eq!(ReplyGround::of(&drawn, true), ReplyGround::OutgoingBubble);
+        for outgoing in [false, true] {
+            assert_eq!(ReplyGround::of(&plain, outgoing), ReplyGround::Wallpaper);
+        }
     }
 }

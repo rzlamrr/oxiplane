@@ -319,9 +319,13 @@ impl AppMenuBar {
         let (name, items) =
             menu_entity.read_with(cx, |menu, _| (menu.name.clone(), menu.menu.items.clone()));
 
+        // An item nothing handles from where the focus was is disabled.
+        let context = return_focus
+            .clone()
+            .filter(|handle| handle.is_rendered(window));
         let popup = PopupMenu::build(window, cx, |menu, window, cx| {
             menu.accessibility_label(name)
-                .with_menu_items(items, window, cx)
+                .with_menu_items(items, context, window, cx)
                 .in_menu_bar(cx)
         });
         popup.update(cx, |menu, cx| {
@@ -716,6 +720,8 @@ impl Render for AppMenu {
             .child(
                 Button::new("menu")
                     .small()
+                    // QUILL: never higher than a low title bar over its line.
+                    .max_h(crate::ActiveTheme::theme(&**cx).title_bar_height - px(1.))
                     .py_0p5()
                     .compact()
                     .ghost()
@@ -824,15 +830,12 @@ mod tests {
             first_focus.focus(window, cx);
 
             let menu_bar = AppMenuBar::new(cx);
-            crate::Root::new(
-                TestRoot {
-                    menu_bar,
-                    first_focus,
-                    second_focus,
-                },
-                window,
-                cx,
-            )
+            let view = cx.new(|_| TestRoot {
+                menu_bar,
+                first_focus,
+                second_focus,
+            });
+            crate::Root::new(view, window, cx)
         });
         cx.update(|window, cx| window.draw(cx).clear(cx));
 

@@ -26,6 +26,7 @@ use super::message_text::{
     message_text_block, rich_text_reserving,
 };
 use super::pressable::PressableDiv;
+use super::style_look::{self, PillKind};
 use super::synthetic::{BubbleLook, session_bubble_quoted, session_bubble_rich};
 use super::*;
 use gpui_kit::component::button::*;
@@ -39,7 +40,7 @@ use oxi::ids::{ChatId, MessageId};
 use oxi::lang::{keys, tr};
 use oxi::local_path::sandboxed_display_path;
 use oxi::state::{HistoryMessage, OutboxReceiptView, Session, unix_ms_now};
-use oxi::style::{AlbumEdge, ReactionPlace, TimePlace};
+use oxi::style::{AlbumEdge, ReactionPlace, TimePlace, TimeStand};
 use oxi::telegram::client::copy_and_parse;
 use oxi::telegram::envelope::{MessageContent, effective_content};
 use oxi::text::TextEntity;
@@ -224,11 +225,13 @@ pub(super) fn album_history_row(
         Some(_) if look.plain => room.media(false),
         Some(_) => room.media(false).min(room.padded()).max(1),
     };
-    let album_has_caption = messages.iter().any(|message| match &message.content {
-        MessageContent::Photo(photo) => !photo.caption.is_empty(),
-        MessageContent::Video(video) => !video.caption.is_empty(),
-        _ => false,
-    });
+    // The item whose caption is the album's; it also says where that goes.
+    let captioned = messages
+        .iter()
+        .rev()
+        .find(|message| picture_row::has_caption(message));
+    let caption_above = captioned.is_some_and(|message| caption_above_media(&message.content));
+    let caption_below = captioned.is_some() && !caption_above;
     // The comments or replies bar of the album: on the first item that
     // has one (Telegram Desktop reads the group's first item).
     let reply_bar = messages
@@ -238,7 +241,7 @@ pub(super) fn album_history_row(
     // on its own (`GroupedMedia::computeNeedBubble`; `oxi::media_bubble`).
     let bubbleless = !look.plain
         && !oxi::media_bubble::MediaSurroundings {
-            caption: album_has_caption,
+            caption: captioned.is_some(),
             header: header.is_some(),
             comments_bar: reply_bar.is_some(),
             sender_name: sender.is_some(),
@@ -247,8 +250,9 @@ pub(super) fn album_history_row(
         .needs_bubble();
     let footer_meta = row_footer_meta(first, receipt, session, files, media_roots, &look.sizes)
         .with_ink(MetaInk::of(&look, first.is_outgoing, cx));
+    let in_corner = look.sizes.time_stand == TimeStand::InCorner && first.date > 0;
     // Measured only where the style moves something around the mosaic.
-    let time = around_picture::moved(&look.sizes)
+    let time = (around_picture::moved(&look.sizes) || in_corner)
         .then(|| bubble_width::time_width(cx, &footer_meta, first.is_outgoing, &look.sizes));
     let beside = time
         .filter(|_| bubbleless && first.date > 0)
@@ -268,9 +272,14 @@ pub(super) fn album_history_row(
     // Reactions sit under the mosaic, on the chat background when the
     // album has no bubble (`oxi::media_bubble`).
     let owner = album_reactions_owner(messages);
+    // With `message.time.place: in_corner` a header or a bar leaves the time
+    // on the mosaic, and a caption takes it on its last line.
+    let corner_room = time
+        .filter(|_| in_corner && !bubbleless)
+        .and_then(|time| time_corner::room_for(&look, room, time));
     let time_on_mosaic = beside.is_none()
-        && header.is_none()
-        && (bubbleless || (!album_has_caption && reply_bar.is_none()));
+        && (corner_room.is_some() && !caption_below
+            || header.is_none() && (bubbleless || (!caption_below && reply_bar.is_none())));
     let taken = match time.filter(|_| time_on_mosaic) {
         Some(time) => time.drawn + px(crate::ui::synthetic::MEDIA_PILL_CHROME),
         None => px(0.),
@@ -314,9 +323,13 @@ pub(super) fn album_history_row(
             first.is_outgoing,
             &look,
             header.is_none() || to_edge,
-            sender.is_none() && header.is_none(),
-            !album_has_caption && chip_row.is_none(),
+            sender.is_none() && header.is_none() && !caption_above,
+            !caption_below && chip_row.is_none(),
         )
+    };
+    let corner_base = MediaCorners {
+        inner: px(look.sizes.album_inner_corner),
+        ..corner_base
     };
     for (index, message) in messages.iter().enumerate() {
         let Some(part) = layout.get(index) else {
@@ -343,21 +356,20 @@ pub(super) fn album_history_row(
         );
         mosaic = mosaic.child(tile);
     }
-    let caption = messages.iter().rev().find_map(|message| {
-        let (text, entities) = match &message.content {
-            MessageContent::Photo(photo) => (&photo.caption, &photo.caption_entities),
-            MessageContent::Video(video) => (&video.caption, &video.caption_entities),
-            _ => return None,
-        };
-        if text.is_empty() {
-            None
-        } else {
-            Some((message.chat_id, message.id, text.clone(), entities.clone()))
-        }
-    });
     // Media-led like single photos: the mosaic sits on a thin inset and,
-    // without a caption, the time rides on the picture.
-    let has_caption = caption.is_some();
+    // without a caption under it, the time rides on the picture.
+    // Reactions in the bubble carry the time themselves.
+    let corner_room = corner_room.filter(|_| {
+        chip_row.is_none()
+            && !(caption_below && captioned.is_some_and(|message| picture_row::ends_rtl(message)))
+    });
+    let mosaic_footer = corner_room
+        .filter(|_| !caption_below)
+        .and_then(|_| message_footer_meta(&footer_meta.on_picture()));
+    let mut caption_footer = corner_room
+        .filter(|_| caption_below)
+        .and_then(|_| message_footer_meta(&footer_meta));
+    let in_content = mosaic_footer.is_some() || caption_footer.is_some();
     let avatar_link = avatar_link(&sender_avatar, first, cx);
     let mut chrome = message_chrome(sender, receipt, sender_avatar, first.date, first.pending());
     if let Some(link) = avatar_link
@@ -372,16 +384,27 @@ pub(super) fn album_history_row(
         media_content_width(px(box_w as f32), px(0.), media_max, &look.sizes)
             + px(beside.unwrap_or(0) as f32),
     );
-    chrome.footer_overlay = !has_caption
+    // Without a bubble the time may wait for the pointer (`hover_time`).
+    let on_hover = bubbleless
+        && beside.is_none()
+        && messages
+            .iter()
+            .all(|message| hover_time::hides(&look.sizes, &message.content));
+    chrome.footer_overlay = !caption_below
+        && !on_hover
         && chip_row.is_none()
         && reply_bar.is_none()
         && header.is_none()
-        && beside.is_none();
+        && beside.is_none()
+        && mosaic_footer.is_none();
     // Bubble-less, the time stays on the picture with reactions under it;
     // in a bubble it moves to the reactions' line.
-    let pill = (bubbleless && chip_row.is_some() && beside.is_none())
-        .then(|| message_footer_meta(&footer_meta.on_picture()))
-        .flatten()
+    let pill = mosaic_footer
+        .or_else(|| {
+            (bubbleless && !on_hover && chip_row.is_some() && beside.is_none())
+                .then(|| message_footer_meta(&footer_meta.on_picture()))
+                .flatten()
+        })
         .map(|footer| {
             let meta = footer_meta.mirrored();
             crate::ui::synthetic::media_footer_pill(
@@ -389,12 +412,15 @@ pub(super) fn album_history_row(
                 Some(std::rc::Rc::new(move || message_footer_meta(&meta))),
             )
         });
-    chrome.footer = if chip_row.is_some() || beside.is_some() {
+    chrome.footer = if chip_row.is_some() || beside.is_some() || in_content || on_hover {
         None
     } else if chrome.footer_overlay {
         message_footer_meta(&footer_meta.on_picture())
     } else {
-        message_footer_meta(&footer_meta)
+        message_footer_meta(&footer_meta).map(|time| match caption_below && chrome.media_led {
+            true => off_the_edge(time, album_id, &look),
+            false => time,
+        })
     };
     let mosaic = match chips_on_mosaic.zip(copies) {
         Some((chips, copies)) => around_picture::with_reactions_on(
@@ -409,6 +435,23 @@ pub(super) fn album_history_row(
         ),
         None => mosaic.into_any_element(),
     };
+    let mosaic = match on_hover
+        .then(|| message_footer_meta(&footer_meta.on_picture()))
+        .flatten()
+    {
+        Some(footer) => {
+            let meta = footer_meta.mirrored();
+            hover_time::HoverTime {
+                chat: first.chat_id,
+                id: album_id as u64,
+                media: mosaic,
+                footer,
+                rebuild: Some(std::rc::Rc::new(move || message_footer_meta(&meta))),
+            }
+            .into_any_element()
+        }
+        None => mosaic,
+    };
     let mosaic = match beside {
         Some(_) => around_picture::with_time_beside(
             mosaic,
@@ -422,38 +465,51 @@ pub(super) fn album_history_row(
             .into_any_element(),
     };
     chrome.bottom_bar = reply_bar;
-    chrome.actions = corner.mount(|| message_actions_button(first.chat_id, first.id, cx));
+    chrome.actions = corner.mount(|| album_corner_actions(first, messages, session, cx));
     let emoji: HashMap<i64, ImageSource> = HashMap::new();
     let layered: HashMap<i64, super::sticker_player::StickerView> = HashMap::new();
+    let caption = captioned.map(|message| {
+        let (text, entities) = bubble_width::caption_parts(&message.content);
+        // Same paragraph path as a single photo. A plain string is GPUI's
+        // left-to-right layout, so a Hebrew caption reads backwards.
+        div()
+            .w(px(box_w as f32))
+            .px(px(look.sizes.beside_picture()))
+            .pt_1()
+            // Over the mosaic the column's gap is all it keeps from it.
+            .when(caption_below, |this| this.pb_1())
+            .child({
+                let text = rich_text_reserving(
+                    text,
+                    entities,
+                    (message.chat_id.0, message.id.0 as u64),
+                    true,
+                    revealed,
+                    look.font,
+                    &emoji,
+                    &layered,
+                    // Over the mosaic it leaves the time to the pictures.
+                    corner_room.filter(|_| caption_below).map(|room| room.width),
+                    cx,
+                );
+                match caption_footer.take() {
+                    Some(footer) => time_corner::in_corner(text, footer),
+                    None => text,
+                }
+            })
+    });
+    let (over, under) = match caption_above {
+        true => (caption, None),
+        false => (None, caption),
+    };
     let extra = div()
         .id(("album-extra", album_id as u64))
         .flex()
         .flex_col()
         .gap_1()
+        .children(over)
         .child(mosaic)
-        .when_some(caption, |this, (chat_id, message_id, text, entities)| {
-            // Same paragraph path as a single photo. A plain string is
-            // GPUI's left-to-right layout, so a Hebrew caption reads
-            // backwards.
-            this.child(
-                div()
-                    .w(px(box_w as f32))
-                    .px(px(look.sizes.beside_picture()))
-                    .py_1()
-                    .child(rich_text_reserving(
-                        &text,
-                        &entities,
-                        (chat_id.0, message_id.0 as u64),
-                        true,
-                        revealed,
-                        look.font,
-                        &emoji,
-                        &layered,
-                        None,
-                        cx,
-                    )),
-            )
-        })
+        .children(under)
         .when_some(chip_row, |this, chips| {
             this.child(chips.when(!bubbleless, |chips| {
                 reaction_chip_row::under_media(chips, &look.sizes)
@@ -474,6 +530,23 @@ pub(super) fn album_history_row(
     )
 }
 
+/// The time under an album's caption, as far from the bubble's right edge as
+/// a single photo has it at the end of its caption.
+fn off_the_edge(time: AnyElement, album_id: i64, look: &BubbleLook) -> AnyElement {
+    let (right, _) = look.sizes.time_place(look.plain);
+    // What the bubble keeps by itself under a picture.
+    let (kept, _) = look.sizes.time_place_under_picture(look.plain);
+    let inset = if look.plain { 0. } else { right - kept };
+    div()
+        .pr(px(inset))
+        .child(
+            div()
+                .debug_selector(move || format!("album-time-{album_id}"))
+                .child(time),
+        )
+        .into_any_element()
+}
+
 /// A round button shown beside a bubble on hover. It is built and turned
 /// into an element here, so the row that holds it never keeps a `Button`
 /// (7 KB per builder step in a debug build) in its own frame
@@ -485,10 +558,8 @@ fn corner_button(
     on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
     cx: &mut Context<OxiApp>,
 ) -> AnyElement {
-    Button::new(id)
+    corner_column::round(Button::new(id))
         .icon(icon)
-        .xsmall()
-        .rounded_full()
         .custom(
             ButtonCustomVariant::new(cx)
                 .color(cx.theme().background.opacity(0.85))
@@ -501,22 +572,9 @@ fn corner_button(
         .into_any_element()
 }
 
-/// The hover buttons beside a bubble: reply and react (Settings, "Reply
-/// button on messages" and "Reaction button on messages"; tdesktop
-/// `cornerReply` and `cornerReaction`), then the "…" button. Returns them
-/// with the room they take.
-fn message_corner_actions(
-    chat_id: ChatId,
-    message_id: MessageId,
-    message: &HistoryMessage,
-    session: Option<&Session>,
-    // Built for screen readers alone: they keep a "React" button.
-    tree_only: bool,
-    cx: &mut Context<OxiApp>,
-) -> (AnyElement, Pixels) {
-    let more = message_actions_button(chat_id, message_id, cx);
-    let fast_share = fast_share::choice(message, session);
-    let (reply, react) = oxi::corner_buttons::visible(
+/// Whether `message` has the reply button and the reaction button.
+fn reply_and_react(message: &HistoryMessage, session: Option<&Session>) -> (bool, bool) {
+    oxi::corner_buttons::visible(
         session.map(|s| {
             (
                 s.settings.media_prefs.corner_reply,
@@ -525,22 +583,29 @@ fn message_corner_actions(
         }),
         !message.pending() && message.id.0 > 0 && !message.is_deleted(),
         session.map_or(message.can_react(), |s| s.offers_reactions(message)),
-    );
-    let summary = crate::ui::summary_ui::offers_summary(message, session);
-    if !reply && !react && fast_share.is_none() && !summary {
-        return (
-            more,
-            px(oxi::corner_buttons::span(false, false, false, false, false)),
-        );
-    }
-    let mut row = div().relative().flex().items_center().gap_1();
-    if summary {
-        row = row.child(crate::ui::summary_ui::summary_button(
+    )
+}
+
+/// The hover buttons beside a bubble: reply and react (Settings, "Reply
+/// button on messages" and "Reaction button on messages"; tdesktop
+/// `cornerReply` and `cornerReaction`), then the "…" button.
+fn message_corner_actions(
+    chat_id: ChatId,
+    message_id: MessageId,
+    message: &HistoryMessage,
+    session: Option<&Session>,
+    cx: &mut Context<OxiApp>,
+) -> CornerButtons {
+    let fast_share = fast_share::choice(message, session);
+    let (reply, react) = reply_and_react(message, session);
+    let mut shown = Vec::new();
+    if crate::ui::summary_ui::offers_summary(message, session) {
+        shown.push(crate::ui::summary_ui::summary_button(
             chat_id, message_id, session, cx,
         ));
     }
     if let Some(what) = fast_share {
-        row = row.child(fast_share::button(
+        shown.push(fast_share::button(
             chat_id,
             message_id,
             message.pending(),
@@ -549,7 +614,7 @@ fn message_corner_actions(
         ));
     }
     if reply {
-        row = row.child(corner_button(
+        shown.push(corner_button(
             format!("message-reply-{}", message_id.0),
             gpui_kit::assets::IconName::Reply,
             tr(keys::Q_MEDIA_REPLY),
@@ -559,11 +624,13 @@ fn message_corner_actions(
             cx,
         ));
     }
+    shown.push(message_actions_button(chat_id, message_id, cx));
     // Under the pointer the reaction button sits on the bubble's corner
-    // instead (`hover_reaction`). A screen reader keeps "React" there all
-    // the same: unseen, taking no room.
-    if react {
-        let button = corner_button(
+    // instead (`hover_reaction`). A screen reader keeps "React" here all the
+    // same, unseen. Its Click is a mouse click at the button's middle, and
+    // nothing unseen takes it: it lies over "…", which opens the same menu.
+    let unseen = react.then(|| {
+        corner_button(
             format!("message-react-{}", message_id.0),
             gpui_kit::assets::IconName::FaceSlightlySmilingPlus,
             tr(keys::Q_MEDIA_REACT_2),
@@ -580,34 +647,30 @@ fn message_corner_actions(
                 );
             }),
             cx,
-        );
-        row = if tree_only {
-            row.child(button)
-        } else {
-            // A screen reader's Click is a mouse click at its middle, and
-            // nothing unseen takes it: it lies over "…", which opens the
-            // same menu.
-            row.child(
-                div()
-                    .absolute()
-                    .right_0()
-                    .top_0()
-                    .bottom_0()
-                    .flex()
-                    .items_center()
-                    .invisible()
-                    .child(button),
-            )
-        };
+        )
+    });
+    CornerButtons {
+        shown,
+        unseen,
+        reaction: react,
     }
-    let span = oxi::corner_buttons::span(
-        summary,
-        fast_share.is_some(),
-        reply,
-        react && tree_only,
-        react,
-    );
-    (row.child(more).into_any_element(), px(span))
+}
+
+/// An album's one button, "…". Its reaction button is that of the item whose
+/// reactions show (`hover_reaction_message`).
+fn album_corner_actions(
+    first: &HistoryMessage,
+    messages: &[&HistoryMessage],
+    session: Option<&Session>,
+    cx: &mut Context<OxiApp>,
+) -> CornerButtons {
+    let target = album_reactions_owner(messages).unwrap_or(first);
+    let (_, react) = reply_and_react(target, session);
+    CornerButtons {
+        shown: vec![message_actions_button(first.chat_id, first.id, cx)],
+        unseen: None,
+        reaction: react,
+    }
 }
 
 /// Round "…" button shown beside a bubble on hover; opens the message menu.
@@ -644,14 +707,9 @@ pub(super) fn service_pill(
     cx: &App,
 ) -> Stateful<Div> {
     div().id(id).flex().justify_center().py_1().child(
-        div()
+        style_look::service_pill(div(), PillKind::Notice)
             .max_w_full()
-            .px_3()
-            .py_0p5()
-            .rounded_xl()
-            .bg(cx.theme().secondary.opacity(0.85))
-            .text_xs()
-            .font_medium()
+            .bg(style_look::service_fill(cx.theme().secondary.opacity(0.85)))
             .text_center()
             .text_color(cx.theme().secondary_foreground)
             .child(text.into()),
@@ -681,14 +739,22 @@ mod chip_copy;
 #[cfg(feature = "demo-capture")]
 #[path = "demo_chat_tests.rs"]
 pub(in crate::ui) mod demo_chat;
+mod hover_time;
 pub(in crate::ui) mod picture_row;
 mod reaction_chip_row;
 mod reaction_copies_paint;
 mod reaction_custom_play;
 mod reaction_flight;
+mod row_media;
 mod row_parts;
+pub(in crate::ui) mod saved_sender;
+pub(in crate::ui) mod time_corner;
 use row_parts::row_reply_bar;
 pub(in crate::ui) use row_parts::{row_footer_meta, row_header};
+mod corner_column;
+pub(in crate::ui) use corner_column::{
+    CornerButtons, CornerColumn, clear_of_scrollbar, round as round_corner_button,
+};
 mod row_hover;
 pub(in crate::ui) use row_hover::{CornerActions, RowHover};
 pub(in crate::ui) mod text_measure;
@@ -729,6 +795,9 @@ mod hover_reaction_tests;
 #[cfg(test)]
 #[cfg(feature = "demo-capture")]
 mod menu_beside_tests;
+#[cfg(test)]
+#[cfg(feature = "demo-capture")]
+mod preview_photo_tests;
 #[cfg(test)]
 #[cfg(feature = "demo-capture")]
 mod reaction_around_tests;

@@ -5,7 +5,7 @@
 #![deny(clippy::indexing_slicing)]
 
 use crate::ui::app::OxiApp;
-use crate::ui::dialogs::MemberTab;
+use crate::ui::dialogs::{MemberTab, RestrictStart, RestrictStep};
 use crate::ui::screenshot_demo::{DemoSpec, register_demos};
 use crate::ui::status_note::StatusNote;
 use gpui_kit::*;
@@ -15,6 +15,7 @@ use oxi::ids::ChatId;
 use oxi::lang::{keys, tr};
 use oxi::state::{GroupsPurpose, MemberListFilter, RequestPurpose, Session};
 use oxi::telegram::client::copy_and_parse;
+use oxi::telegram::envelope::ChannelMemberStatus;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -34,6 +35,33 @@ register_demos![
         .setup(OxiApp::demo_group_exceptions),
     DemoSpec::chats("group-add-exception", "screenshot demo — add exception")
         .setup(OxiApp::demo_group_add_exception),
+    DemoSpec::chats(
+        "group-restrict",
+        "screenshot demo — restrict a restricted member"
+    )
+    .setup(OxiApp::demo_group_restrict),
+    DemoSpec::chats("group-restrict-muted", "screenshot demo — mute everything")
+        .setup(OxiApp::demo_group_restrict_muted),
+    DemoSpec::chats(
+        "group-restrict-upgrade",
+        "screenshot demo — restricting upgrades a basic group"
+    )
+    .setup(OxiApp::demo_group_restrict_upgrade),
+    DemoSpec::chats(
+        "group-moderate-selection",
+        "screenshot demo — delete messages of several senders"
+    )
+    .setup(OxiApp::demo_group_moderate_selection),
+    DemoSpec::chats(
+        "group-moderate-selection-one",
+        "screenshot demo — delete several messages of one sender"
+    )
+    .setup(OxiApp::demo_group_moderate_selection_one),
+    DemoSpec::chats(
+        "group-restrict-lookup-failed",
+        "screenshot demo — permissions could not be loaded"
+    )
+    .setup(OxiApp::demo_group_restrict_lookup_failed),
 ];
 
 fn user(id: i64, first: &str, last: &str) -> String {
@@ -195,6 +223,77 @@ impl OxiApp {
         self.demo_group_permissions(window, cx);
         self.open_member_dialog(ChatId(GROUP), window, cx);
         self.member_dialog_tab(MemberTab::Restricted, cx);
+    }
+
+    fn demo_group_restrict(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.demo_group_exceptions(window, cx);
+        self.open_restrict_dialog(ChatId(GROUP), 2, false, window, cx);
+    }
+
+    fn demo_group_restrict_muted(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.demo_group_restrict(window, cx);
+        self.mute_everything(true, cx);
+    }
+
+    /// Someone no loaded list holds, with no connection to ask over.
+    fn demo_group_restrict_lookup_failed(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.demo_group_exceptions(window, cx);
+        self.open_restrict_dialog(ChatId(GROUP), 99, false, window, cx);
+    }
+
+    /// The owner's basic group, at the warning before its upgrade.
+    fn demo_group_restrict_upgrade(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.demo_permissions_fixture(GROUP);
+        for json in [
+            r#"{"@type":"updateBasicGroup","basic_group":{"@type":"basicGroup","id":64,"member_count":3,"is_active":true,"status":{"@type":"chatMemberStatusCreator","is_member":true}}}"#,
+            r#"{"@type":"updateNewChat","chat":{"id":64,"title":"Family","type":{"@type":"chatTypeBasicGroup","basic_group_id":64},"unread_count":0}}"#,
+        ] {
+            self.apply_demo_update(json);
+        }
+        self.open_restrict_dialog(ChatId(64), 5, false, window, cx);
+        // Nobody is held and nothing is connected: show the warning as a
+        // ready box would.
+        if let Some(dialog) = self.admin.restrict_dialog.as_mut() {
+            dialog.start = RestrictStart::Ready(ChannelMemberStatus::Member);
+            dialog.step = RestrictStep::ConfirmUpgrade { until_date: 0 };
+        }
+    }
+
+    fn demo_group_moderate_selection(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.demo_selection_box(&[5, 2, 6], window, cx);
+    }
+
+    fn demo_group_moderate_selection_one(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.demo_selection_box(&[5, 5], window, cx);
+    }
+
+    /// The selection's delete box over one message per sender of `senders`.
+    fn demo_selection_box(&mut self, senders: &[i64], window: &mut Window, cx: &mut Context<Self>) {
+        self.demo_permissions_fixture(GROUP);
+        let mut ids = Vec::new();
+        for (sender, id) in senders.iter().zip(1_i64..) {
+            let id = id << 20;
+            let json = format!(
+                r#"{{"@type":"updateNewMessage","message":{{"@type":"message","id":{id},"chat_id":{GROUP},"date":1760000000,"sender_id":{{"@type":"messageSenderUser","user_id":{sender}}},"content":{{"@type":"messageText","text":{{"@type":"formattedText","text":"Buy followers now","entities":[]}}}}}}}}"#
+            );
+            self.apply_demo_update(&json);
+            ids.push(oxi::ids::MessageId(id));
+        }
+        // window-scope: a demo's one window, before it has drawn.
+        // screen-scope: the demo's own session is the only one.
+        // The box needs the window's root, which is not up yet.
+        cx.defer_in(window, move |this, window, cx| {
+            this.confirm_delete_ids(ChatId(GROUP), ids, false, window, cx);
+        });
+    }
+
+    fn apply_demo_update(&mut self, json: &str) {
+        let sink: Arc<dyn DiagnosticSink> = self.demo_ui.sink.clone();
+        if let Some(session) = self.demo_session.as_mut()
+            && let Some(owned) = copy_and_parse(json, &self.demo_ui.seq, &sink)
+        {
+            session.apply(owned);
+        }
     }
 
     fn demo_group_add_exception(&mut self, window: &mut Window, cx: &mut Context<Self>) {

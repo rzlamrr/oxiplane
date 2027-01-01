@@ -128,7 +128,7 @@ impl OxiApp {
     pub(crate) fn load_appearance() -> AppearancePrefs {
         let mut prefs = load_appearance_prefs(&Self::appearance_paths());
         let named = oxi::style::named_file();
-        let has_style = named.is_some() || prefs.style_name.is_some();
+        let has_style = named.is_some() || (prefs.custom_style_on() && prefs.style_name.is_some());
         prefs.start_with = oxi::style::start::this_run(has_style);
         prefs.style = style_file::early_style(style_file::StyleSource::of(&prefs, named));
         oxi::tray::monochrome::set_monochrome(prefs.tray_icon_monochrome);
@@ -213,6 +213,12 @@ impl OxiApp {
             u64::from(accent)
         };
         super::oxi_look::apply(cx);
+        // Before the early return: a style can change code alone.
+        super::message_media::file_look::apply(self.style().at_full_width(self.appearance.density));
+        super::message_text::code_look::apply(
+            self.style().at_full_width(self.appearance.density),
+            cx,
+        );
         let applied = (mode, look, hc, scale, family.clone());
         if self.preferences.appearance_applied.as_ref() == Some(&applied) {
             return;
@@ -903,6 +909,9 @@ mod style_file;
 pub(in crate::ui) mod test_window {
     pub(in crate::ui) use super::style_file::tests::{Named, bounds, follow, frames, open_demo};
 }
+#[cfg(test)]
+#[cfg(feature = "demo-capture")]
+mod custom_style_tests;
 mod style_rows;
 #[cfg(test)]
 #[cfg(feature = "demo-capture")]
