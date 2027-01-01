@@ -84,7 +84,7 @@ fn all_reactions_at(
 ) -> Bounds<Pixels> {
     // The demo opens with a menu up; Oxiplane's is taller and reaches the
     // point clicked here.
-    vcx.simulate_keystrokes("escape");
+    app.update(vcx, |app, _| app.close_message_menu());
     frames(vcx);
     vcx.simulate_mouse_down(at, MouseButton::Right, Modifiers::default());
     vcx.simulate_mouse_up(at, MouseButton::Right, Modifiers::default());
@@ -158,8 +158,6 @@ fn it_opens_clear_of_the_message_in_every_look(cx: &mut TestAppContext) {
     let _prefs = crate::ui::appearance::own_appearance_prefs("oxi-selector-looks");
     let (app, mut vcx) = open(cx);
     arrive(&app, &mut vcx, false, "See you at the station at nine.");
-    // The demo has a menu of its own open.
-    app.update(&mut vcx, |app, _| app.close_message_menu());
     crate::ui::every_look_tests::in_every_look(&app, &mut vcx, 800., |vcx, look| {
         let message = bubble(vcx);
         let panel = all_reactions_at(&app, vcx, message.center());

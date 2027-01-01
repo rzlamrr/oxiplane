@@ -315,7 +315,11 @@ fn the_close_button_closes_the_box_from_the_topic_list(cx: &mut TestAppContext) 
     let mut forum = boxed(cx);
     tick(&mut forum, FORUM.0);
     draw(&mut forum);
-    click(&mut forum.vcx, "close");
+    // The title bar of Windows has a "close" too.
+    forum
+        .vcx
+        .update(|window, cx| window.within("dialog-close").click("close", cx));
+    draw(&mut forum);
     forum.serve();
     assert!(!box_state(&mut forum).0);
 }

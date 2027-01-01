@@ -123,6 +123,10 @@ class UiShards(unittest.TestCase):
             if re.search(r'^ "rust-embed( .+)?",$', package, re.M)
         }
         off = re.findall(r"package\.([\w-]+)\.debug-assertions=false'", self.build)
+        # Oxiplane's own files use the `debug-embed` feature, so they are in
+        # the program with debug assertions on too.
+        self.assertIn('features = ["debug-embed"]', (ROOT / "Cargo.toml").read_text())
+        embeds.discard("oxi")
         self.assertEqual(sorted(off), sorted(embeds | {"rust-embed"}))
         self.assertEqual(self.build.count("debug-assertions"), len(off))
         self.assertNotRegex(self.build, r"overflow-checks|--release")

@@ -12,8 +12,9 @@ use oxi::ids::FileId;
 use oxi::rich::RichBlock;
 use oxi::state::{HistoryMessage, Session};
 use oxi::telegram::envelope::{
-    DiceState, GeoLocation, LinkPreviewKind, MessageContent, MessageSender, PhotoContent,
-    PollOptionMedia, ReactionType, ServiceAction, StickerContent, StickerItem, effective_content,
+    DiceState, GeoLocation, LinkPreviewKind, MessageContent, MessageSender, ParsedFile,
+    PhotoContent, PollOptionMedia, ReactionType, ServiceAction, StickerContent, StickerItem,
+    effective_content,
 };
 use oxi::text::{TextEntity, TextEntityKind};
 
@@ -186,6 +187,10 @@ fn map_thumb_matches(
         .is_some_and(|id| id != 0 && matches(id))
 }
 
+fn media_references_file(files: &[ParsedFile], matches: &impl Fn(i32) -> bool) -> bool {
+    files.iter().any(|file| file_matches(file.id, matches))
+}
+
 fn rich_block_references_file(
     block: &RichBlock,
     session: Option<&Session>,
@@ -198,17 +203,28 @@ fn rich_block_references_file(
         RichBlock::Collapsible {
             header_entities,
             body_entities,
+            body_blocks,
             ..
         } => {
             entities_reference_file(header_entities, session, matches)
                 || entities_reference_file(body_entities, session, matches)
+                || body_blocks
+                    .iter()
+                    .any(|block| rich_block_references_file(block, session, matches))
         }
+        RichBlock::Collage { blocks, .. } => blocks
+            .iter()
+            .any(|block| rich_block_references_file(block, session, matches)),
+        RichBlock::Photo { media, .. } => media
+            .as_ref()
+            .is_some_and(|media| media_references_file(&media.files, matches)),
+        RichBlock::Video { media, .. } => media
+            .as_ref()
+            .is_some_and(|media| media_references_file(&media.files, matches)),
         RichBlock::List { items, .. } => items
             .iter()
             .any(|item| entities_reference_file(&item.entities, session, matches)),
         RichBlock::Document { .. }
-        | RichBlock::Photo { .. }
-        | RichBlock::Video { .. }
         | RichBlock::Table { .. }
         | RichBlock::ButtonRow { .. }
         | RichBlock::Divider
@@ -655,6 +671,7 @@ mod tests {
                 header_entities: vec![custom_emoji_entity(9001)],
                 body: String::new(),
                 body_entities: Vec::new(),
+                body_blocks: Vec::new(),
                 open: false,
             },
             RichBlock::Collapsible {
@@ -662,6 +679,23 @@ mod tests {
                 header_entities: Vec::new(),
                 body: "x".to_string(),
                 body_entities: vec![custom_emoji_entity(9001)],
+                body_blocks: Vec::new(),
+                open: true,
+            },
+            // Inside a collage in a section, as received.
+            RichBlock::Collapsible {
+                header: "x".to_string(),
+                header_entities: Vec::new(),
+                body: String::new(),
+                body_entities: Vec::new(),
+                body_blocks: vec![RichBlock::Collage {
+                    blocks: vec![RichBlock::Paragraph {
+                        text: "x".to_string(),
+                        entities: vec![custom_emoji_entity(9001)],
+                        buttons: Vec::new(),
+                    }],
+                    caption: String::new(),
+                }],
                 open: true,
             },
             RichBlock::List {

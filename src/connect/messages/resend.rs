@@ -49,7 +49,7 @@ impl<S: JsonSender> ConnectDriver<S> {
         let target = Target {
             chat: dest,
             place: SendPlace {
-                topic: draft.topic_id.map(TopicId::forum),
+                topic: (draft.topic_id != TopicId::None).then_some(draft.topic_id),
                 thread: None,
             },
             reply: None,
@@ -230,10 +230,7 @@ impl<S: JsonSender> ConnectDriver<S> {
             .request(RequestPurpose::SendMessageAlbum, Some(target.chat));
         let json = forward_messages_to_topic(
             extra,
-            (
-                target.chat,
-                target.place.topic.and_then(TopicId::forum_topic_id),
-            ),
+            (target.chat, target.place.topic.unwrap_or_default()),
             job.from_chat,
             &ids,
             job.style.hide_sender,
@@ -379,10 +376,9 @@ impl<S: JsonSender> ConnectDriver<S> {
             let extra = self
                 .session
                 .request(RequestPurpose::SendMessageAlbum, Some(chat_id));
-            let topic = place.topic.and_then(TopicId::forum_topic_id);
             let json = forward_messages_to_topic(
                 extra,
-                (chat_id, topic),
+                (chat_id, place.topic.unwrap_or_default()),
                 chat_id,
                 ids,
                 false,

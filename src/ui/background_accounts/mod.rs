@@ -725,7 +725,7 @@ impl OxiApp {
         let now = Instant::now();
         let total_before = self.background.total_unread();
         let dot_before = poll::unread_dot(total_before);
-        let accounts_ui_open = self.account.accounts.dialog.is_open() || self.main_menu_grid_open();
+        let accounts_ui_open = self.account.accounts.dialog.is_open() || self.main_menu_showing();
         let mut backlog = false;
         let mut ui_changed = false;
         let mut unread_changed = false;

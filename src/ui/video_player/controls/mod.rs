@@ -372,7 +372,7 @@ fn keep_press<E: InteractiveElement>(element: E) -> E {
 fn repeat_on_colors() -> (Rgba, Rgba) {
     (
         crate::ui::chat_theme::accent_strong(),
-        crate::ui::chat_theme::text_on_fill(),
+        crate::ui::chat_theme::text_on_accent(),
     )
 }
 
@@ -521,12 +521,19 @@ impl RenderOnce for VideoController {
         } else {
             (SIDE_BUTTON, BUTTONS_SKIP)
         };
+        // The room a button takes around itself; none where they touch.
+        let roomy = |button: Button, sides: [f32; 4]| {
+            if crowded {
+                button
+            } else {
+                button.room(32., sides)
+            }
+        };
         let pip = actions.pip.clone().map(|pip| {
-            Button::new(("media-viewer-pip", row_id))
+            let button = Button::new(("media-viewer-pip", row_id)).with_size(side_button);
+            roomy(button, [4., 2., 8., 2.])
                 .icon(IconName::PictureInPicture2)
-                .room(32., [4., 2., 8., 2.])
                 .custom(variant)
-                .with_size(side_button)
                 .tooltip(tr(keys::Q_AV_PICTURE_IN_PICTURE))
                 .accessibility_label(tr(keys::Q_AV_PICTURE_IN_PICTURE))
                 .on_click(move |_, window, cx| pip(window, cx))
@@ -557,12 +564,11 @@ impl RenderOnce for VideoController {
         });
         let snap_back = self.snap_back.map(|snap_back| {
             let label = tr(keys::Q_AV_CONTROLS_SNAP_BACK);
-            Button::new(("media-viewer-snap-back", row_id))
+            let button = Button::new(("media-viewer-snap-back", row_id)).with_size(side_button);
+            // First of its side: play touches it in a narrow panel.
+            roomy(button, [4., 2., 8., 0.])
                 .icon(IconName::PanelBottom)
-                // First of its side: play touches it in a narrow panel.
-                .room(32., [4., 2., 8., 0.])
                 .custom(variant)
-                .with_size(side_button)
                 .tooltip(label)
                 .accessibility_label(label)
                 .on_click(move |_, window, cx| snap_back(window, cx))
@@ -583,13 +589,14 @@ impl RenderOnce for VideoController {
                     .id(("viewer-fullscreen-tip", row_id))
                     .tooltip(tooltip_with_key(fs_label, fs_key))
                     .child(
-                        Button::new(("media-viewer-fullscreen", row_id))
-                            .icon(fs_icon)
-                            .room(32., [4., 8., 8., 2.])
-                            .custom(variant)
-                            .with_size(side_button)
-                            .accessibility_label(fs_label)
-                            .on_click(move |_, window, cx| fullscreen(window, cx)),
+                        roomy(
+                            Button::new(("media-viewer-fullscreen", row_id)).with_size(side_button),
+                            [4., 8., 8., 2.],
+                        )
+                        .icon(fs_icon)
+                        .custom(variant)
+                        .accessibility_label(fs_label)
+                        .on_click(move |_, window, cx| fullscreen(window, cx)),
                     ),
             );
         // Play sits in the middle while both sides fit in half the panel

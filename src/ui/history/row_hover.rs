@@ -21,6 +21,11 @@ pub(in crate::ui) struct RowHover {
 pub(in crate::ui) struct CornerActions(Option<CornerPlace>);
 
 impl CornerActions {
+    /// A row that never has the buttons, such as one in a message shot.
+    pub(in crate::ui) fn absent() -> Self {
+        Self(None)
+    }
+
     pub(in crate::ui) fn mount(
         self,
         build: impl FnOnce() -> CornerButtons,

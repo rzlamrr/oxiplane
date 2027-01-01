@@ -195,6 +195,7 @@ impl OxiApp {
             sender_name: &sender_name,
             media_roots: &media_roots,
             wide: false,
+            posts: self.shape().post_look(),
             thread: None,
         };
         let build = RowBuild {
@@ -246,7 +247,7 @@ impl OxiApp {
             let outgoing = crate::ui::chat_palette::row_is_outgoing(row);
             let body = crate::ui::chat_palette::with_palette(palette, outgoing, || {
                 let joins = crate::ui::history_row::Joins::of(&rows, ix);
-                self.render_history_row_body(row, joins, CornerActions::Absent, false, cx)
+                self.render_history_row_body(row, joins, CornerActions::absent(), false, cx)
             });
             lines.push(div().w_full().child(body).into_any_element());
         }

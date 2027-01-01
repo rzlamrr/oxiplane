@@ -65,7 +65,7 @@ same drafts.
   from the form) opens in the form, as does media the editor can't read.
 - A draft keeps its music: a copy of the track with the range and volume.
 - Drafts expire when a drafts box is about to show, not only at start, so
-  a Quill that runs for days keeps them seven days as well.
+  an Oxiplane that runs for days keeps them seven days as well.
 - The close prompt compares the composer with what it opened with (media,
   caption, link, reactions, expiry), like tdesktop's `edited()`, caption
   and period check. Picking a photo counts as a change, since the form has

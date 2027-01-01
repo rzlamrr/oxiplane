@@ -47,7 +47,7 @@ source:
 
 ## Self-healing
 
-A stream that plays through Quill gets its output reopened when either of
+A stream that plays through Oxiplane gets its output reopened when either of
 these happens (with ntgcalls this fell back to its device playback; the
 tgcalls engine has no device output, see docs/decisions/tgcalls-engine.md):
 
@@ -66,7 +66,7 @@ A voice chat's sound plays on the same output, so it follows the second
 rule too. Silence is normal there, so the first does not apply.
 
 The driver checks on every poll. It prints
-`quill: warning: group call sound: reopening the output for group call <id> (<reason>)`
+`oxi: warning: group call sound: reopening the output for group call <id> (<reason>)`
 to the terminal and the debug log. The new output keeps the volume, so
 the slider stays.
 Removed with ntgcalls: `QUILL_STREAM_AUDIO_DEVICE=1`, which skipped

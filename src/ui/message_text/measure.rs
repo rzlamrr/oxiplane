@@ -281,7 +281,7 @@ mod tests {
             .filter_map(|run| {
                 let start = at;
                 at += run.len;
-                (run.font.family == MONO_FONT).then_some(start..at)
+                (run.font.family == crate::ui::oxi_look::mono_font()).then_some(start..at)
             })
             .collect();
         assert_eq!(mono.len(), 1);

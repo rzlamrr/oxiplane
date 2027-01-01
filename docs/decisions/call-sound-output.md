@@ -23,7 +23,7 @@ show, so the change makes the next one explain itself.
   and their peak level (`PlaybackHealth`).
 - The driver watches the call (`connect::calls::sound_watch`) with the
   stream rule: connected for 5 s with no frames, or an output that stops,
-  moves the call back to ntgcalls' device output once. (On tgcalls Quill's
+  moves the call back to ntgcalls' device output once. (On tgcalls Oxiplane's
   output is reopened instead, and an output that stops is reopened every
   time: see "Self-healing" in stream-volume.md.)
 - `logs/calls.log` is always on (1 MB, then `.old`): connect parameters

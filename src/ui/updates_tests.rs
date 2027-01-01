@@ -319,6 +319,9 @@ fn the_settings_switch_is_kept_and_the_check_button_stays(cx: &mut TestAppContex
     app.update(&mut vcx, |app, cx| {
         app.open_settings_on(oxi::settings_catalog::Page::System, cx);
     });
+    // Windows has more rows above the switch.
+    vcx.simulate_resize(size(px(1100.), px(1600.)));
+    vcx.run_until_parked();
     for on in [false, true] {
         vcx.update(|window, cx| {
             window.render_frame(cx);

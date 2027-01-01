@@ -1,7 +1,7 @@
 use super::{AROUND, Around, Bubble, code_chip_on, code_color, hex, in_quote};
 use crate::ui::chat_theme::{
-    accent, bg_bubble_incoming, bg_bubble_outgoing, bg_canvas, bg_code, fill_muted, set_high_contrast,
-    set_theme_mode, text_bright, text_on_fill,
+    accent, bg_bubble_incoming, bg_bubble_outgoing, bg_canvas, bg_code, fill_muted,
+    set_high_contrast, set_theme_mode, text_bright, text_on_fill,
 };
 use crate::ui::message_text::selection_ink;
 use gpui_kit::component::ThemeMode;

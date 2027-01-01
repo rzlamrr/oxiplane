@@ -58,7 +58,7 @@ test jobs, and is one reason that nothing we ship uses this.
 request runs, run this and compare it with the line below:
 
 ```bash
-repo=shinycake/quill
+repo=rzlamrr/oxiplane
 for run in $(gh api "repos/$repo/actions/workflows/ci.yml/runs?event=pull_request&status=success&per_page=10" --jq '.workflow_runs[].id'); do
   gh api "repos/$repo/actions/runs/$run/jobs?per_page=100" --jq '.jobs[].steps[]?
     | select((.name | startswith("apt dependencies")) and .conclusion == "success")

@@ -385,7 +385,7 @@ impl OxiApp {
                     || self.first_run_active()
                     || self.call_overlay_open()
                     || self.shows_disk_screen()
-                    || self.main_menu_grid_open()))
+                    || self.main_menu_showing()))
     }
 
     /// The scroll key identifying the currently displayed history view.

@@ -1,5 +1,6 @@
 #![deny(clippy::indexing_slicing)]
 
+use crate::rich::RichBlock;
 use crate::state::{RequestPurpose, Session};
 use crate::telegram::envelope::StickersPayload;
 use crate::telegram::envelope::{
@@ -8,6 +9,7 @@ use crate::telegram::envelope::{
 use crate::telegram::envelope_emoji::{EmojiCategory, EmojiStatusItem};
 use crate::text::TextEntityKind;
 use std::collections::{HashMap, HashSet};
+use std::ops::ControlFlow;
 
 pub mod custom_lookup;
 pub use custom_lookup::CustomEmojiLookups;
@@ -355,8 +357,8 @@ pub fn system_locale() -> Option<String> {
 
 fn visit_entities_custom_emoji(
     entities: &[crate::text::TextEntity],
-    visit: &mut impl FnMut(i64) -> std::ops::ControlFlow<()>,
-) -> std::ops::ControlFlow<()> {
+    visit: &mut impl FnMut(i64) -> ControlFlow<()>,
+) -> ControlFlow<()> {
     for entity in entities {
         if let TextEntityKind::CustomEmoji { custom_emoji_id } = entity.kind
             && custom_emoji_id > 0
@@ -364,7 +366,7 @@ fn visit_entities_custom_emoji(
             visit(custom_emoji_id)?;
         }
     }
-    std::ops::ControlFlow::Continue(())
+    ControlFlow::Continue(())
 }
 
 /// Visit every custom-emoji id referenced directly by `content`. Exhaustive
@@ -374,11 +376,9 @@ fn visit_entities_custom_emoji(
 /// skip filter.
 fn visit_content_custom_emoji_ids(
     content: &MessageContent,
-    visit: &mut impl FnMut(i64) -> std::ops::ControlFlow<()>,
-) -> std::ops::ControlFlow<()> {
-    use crate::rich::RichBlock;
+    visit: &mut impl FnMut(i64) -> ControlFlow<()>,
+) -> ControlFlow<()> {
     use crate::telegram::envelope::LinkPreviewKind;
-    use std::ops::ControlFlow;
     match content {
         MessageContent::Text(text) => {
             visit_entities_custom_emoji(&text.entities, visit)?;
@@ -410,37 +410,7 @@ fn visit_content_custom_emoji_ids(
             ControlFlow::Continue(())
         }
         MessageContent::Game(game) => visit_entities_custom_emoji(&game.text.entities, visit),
-        MessageContent::RichMessage(rich) => {
-            for block in &rich.blocks {
-                match block {
-                    RichBlock::Paragraph { entities, .. } | RichBlock::Heading { entities, .. } => {
-                        visit_entities_custom_emoji(entities, visit)?;
-                    }
-                    RichBlock::List { items, .. } => {
-                        for item in items {
-                            visit_entities_custom_emoji(&item.entities, visit)?;
-                        }
-                    }
-                    RichBlock::Collapsible {
-                        header_entities,
-                        body_entities,
-                        ..
-                    } => {
-                        visit_entities_custom_emoji(header_entities, visit)?;
-                        visit_entities_custom_emoji(body_entities, visit)?;
-                    }
-                    RichBlock::Document { .. }
-                    | RichBlock::Photo { .. }
-                    | RichBlock::Video { .. }
-                    | RichBlock::Table { .. }
-                    | RichBlock::ButtonRow { .. }
-                    | RichBlock::Divider
-                    | RichBlock::Empty
-                    | RichBlock::Unsupported { .. } => {}
-                }
-            }
-            ControlFlow::Continue(())
-        }
+        MessageContent::RichMessage(rich) => visit_blocks_custom_emoji(&rich.blocks, visit),
         MessageContent::Action(_)
         | MessageContent::Sticker(_)
         | MessageContent::VideoNote(_)
@@ -463,17 +433,58 @@ fn visit_content_custom_emoji_ids(
     }
 }
 
+/// The blocks of a rich message, with those inside a section or a collage.
+fn visit_blocks_custom_emoji(
+    blocks: &[RichBlock],
+    visit: &mut impl FnMut(i64) -> ControlFlow<()>,
+) -> ControlFlow<()> {
+    for block in blocks {
+        match block {
+            RichBlock::Paragraph { entities, .. } | RichBlock::Heading { entities, .. } => {
+                visit_entities_custom_emoji(entities, visit)?;
+            }
+            RichBlock::List { items, .. } => {
+                for item in items {
+                    visit_entities_custom_emoji(&item.entities, visit)?;
+                }
+            }
+            RichBlock::Collapsible {
+                header_entities,
+                body_entities,
+                body_blocks,
+                ..
+            } => {
+                visit_entities_custom_emoji(header_entities, visit)?;
+                visit_entities_custom_emoji(body_entities, visit)?;
+                visit_blocks_custom_emoji(body_blocks, visit)?;
+            }
+            RichBlock::Collage { blocks, .. } => {
+                visit_blocks_custom_emoji(blocks, visit)?;
+            }
+            RichBlock::Document { .. }
+            | RichBlock::Photo { .. }
+            | RichBlock::Video { .. }
+            | RichBlock::Table { .. }
+            | RichBlock::ButtonRow { .. }
+            | RichBlock::Divider
+            | RichBlock::Empty
+            | RichBlock::Unsupported { .. } => {}
+        }
+    }
+    ControlFlow::Continue(())
+}
+
 /// Append every custom-emoji id referenced directly by `content` to `out`.
 pub fn content_custom_emoji_ids(content: &MessageContent, out: &mut Vec<i64>) {
     let _ = visit_content_custom_emoji_ids(content, &mut |id| {
         out.push(id);
-        std::ops::ControlFlow::Continue(())
+        ControlFlow::Continue(())
     });
 }
 
 /// Whether `content` directly references at least one custom-emoji id.
 pub fn content_has_custom_emoji(content: &MessageContent) -> bool {
-    visit_content_custom_emoji_ids(content, &mut |_| std::ops::ControlFlow::Break(())).is_break()
+    visit_content_custom_emoji_ids(content, &mut |_| ControlFlow::Break(())).is_break()
 }
 
 /// Custom emoji ids in the caption of a photo, video or animation: the

@@ -768,9 +768,7 @@ pub(in crate::ui) use star_reaction::{StarBurst, star_chip_glyph, star_on_pictur
 
 /// Whether the round share button stands beside `message`'s bubble.
 pub(in crate::ui) fn fast_share_shown(message: &HistoryMessage, session: &Session) -> bool {
-    fast_share::facts(message, Some(session))
-        .and_then(oxi::corner_buttons::fast_share)
-        .is_some()
+    fast_share::choice(message, Some(session)).is_some()
 }
 pub(in crate::ui) use reaction_flight::{PressedCell, press_probe};
 pub(crate) use reaction_stills::ReactionStills;

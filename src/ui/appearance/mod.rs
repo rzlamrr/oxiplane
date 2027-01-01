@@ -907,9 +907,7 @@ mod style_file;
 #[cfg(test)]
 #[cfg(feature = "demo-capture")]
 pub(in crate::ui) mod test_window {
-    pub(in crate::ui) use super::style_file::tests::{
-        Named, bounds, come_back, follow, frames, open_demo,
-    };
+    pub(in crate::ui) use super::style_file::tests::{Named, bounds, follow, frames, open_demo};
 }
 #[cfg(test)]
 #[cfg(feature = "demo-capture")]

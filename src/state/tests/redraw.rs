@@ -543,7 +543,8 @@ fn request_replies_grade_download_forum_and_load_chats_precisely() {
     }
 
     // DownloadFile reply delegates to `file_need`: off-screen avatar start -> Later,
-    // avatar completion (shared across panels, senders, and stories) -> Now, error -> Now.
+    // avatar completion (shared across panels, senders, and stories) -> Soon, one redraw for a
+    // screenful that completes one by one, error -> Now.
     session.begin_download(crate::ids::FileId(50));
     let dl_off = session.request_download(crate::ids::FileId(50));
     let file_reply = |extra: RequestId, id: i32, completed: bool| {
@@ -561,7 +562,7 @@ fn request_replies_grade_download_forum_and_load_chats_precisely() {
     );
     assert_eq!(
         need(&session, &file_reply(dl_off, 50, true)),
-        RedrawNeed::Now
+        RedrawNeed::Soon
     );
     assert_eq!(
         need(

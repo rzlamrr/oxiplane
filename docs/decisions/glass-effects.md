@@ -159,7 +159,7 @@ the glass gets just thick enough.
   list's bar and dark menus and panels (`SMALL_TEXT_FLOOR`): on a Mac the
   previews and a menu's last line were still faint over a strong wallpaper.
   It is measured for the fainter of the two greys a surface may hold, the
-  kit's and Quill's own `text_muted`, which in the dark is dimmer (it had
+  kit's and Oxiplane's own `text_muted`, which in the dark is dimmer (it had
   2.5:1 where the kit's had 3:1). At 4:1 light cards would get thicker over
   their own light wallpapers too. 3:1 is what light menus and media glass
   already held, and it is WCAG's floor for large text and controls. AA (4.5:1) is about what the

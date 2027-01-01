@@ -554,7 +554,7 @@ fn sent_album(rig: &mut Live) -> Vec<String> {
                 .into_iter()
                 .find_map(|input| input["path"].as_str())
                 .unwrap_or_else(|| panic!("no file in {content}"));
-            file.rsplit('/').next().unwrap_or(file).to_string()
+            file.rsplit(['/', '\\']).next().unwrap_or(file).to_string()
         })
         .collect()
 }
