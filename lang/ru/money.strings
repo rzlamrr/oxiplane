@@ -201,7 +201,6 @@
 "qll_money_end_anyway" = "Всё равно завершить";
 "qll_money_enter_a_number" = "Введите число.";
 "qll_money_enter_current_password" = "Введите текущий пароль";
-"qll_money_exceptions_remove_fee" = "Исключения · без комиссии";
 "qll_money_exceptions_remove_fee_2" = "Исключения: без комиссии";
 "qll_money_free_messages_link" = "Ссылка для бесплатных сообщений";
 "qll_money_free_messages_link_about" = "Поделитесь ссылкой или QR-кодом, чтобы вам могли писать бесплатно. Сбросьте код, чтобы старая ссылка перестала работать.";

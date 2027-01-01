@@ -547,7 +547,6 @@
 "qll_money_end_anyway" = "End Anyway";
 "qll_money_enter_a_number" = "Enter a number.";
 "qll_money_enter_current_password" = "Enter current password";
-"qll_money_exceptions_remove_fee" = "Exceptions · Remove fee";
 "qll_money_exceptions_remove_fee_2" = "Exceptions: remove fee";
 "qll_money_free_messages_link" = "Free messages link";
 "qll_money_free_messages_link_about" = "Share a link or QR code that lets people message you without paying. Reset it to stop the old one from working.";

@@ -209,7 +209,6 @@
 "qll_prefs_everyone" = "Все";
 "qll_prefs_exception_reset" = "Исключение сброшено…";
 "qll_prefs_exception_reset_2" = "Исключение сброшено";
-"qll_prefs_exceptions_2" = "{label} · исключения: {label_2}";
 "qll_prefs_exceptions_unavailable_reopen_the_dialog" = "Исключения недоступны — откройте диалог заново, чтобы повторить.";
 "qll_prefs_export" = "Экспорт";
 "qll_prefs_extend_the_selection_to_the" = "Расширить выделение до более старого сообщения";

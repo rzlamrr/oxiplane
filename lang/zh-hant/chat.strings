@@ -20,7 +20,6 @@
 "qll_chat_ai_tools_unavailable_here" = "這裡不能用 AI 工具";
 "qll_chat_album" = "相簿";
 "qll_chat_all" = "全部 {total}";
-"qll_chat_all_chats" = "✓ 所有聊天";
 "qll_chat_also_delete_for" = "同時為 {first_name} 刪除";
 "qll_chat_and_are_typing" = "{first} 和 {second} 正在輸入";
 "qll_chat_archive" = "封存";

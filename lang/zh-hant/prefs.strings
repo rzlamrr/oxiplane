@@ -258,7 +258,6 @@
 "qll_prefs_everyone" = "所有人";
 "qll_prefs_exception_reset" = "例外已重置…";
 "qll_prefs_exception_reset_2" = "例外已重置";
-"qll_prefs_exceptions_2" = "{label} · {label_2} 例外";
 "qll_prefs_exceptions_unavailable_reopen_the_dialog" = "例外清單拿不到 — 關掉這個視窗再開一次。";
 "qll_prefs_export" = "匯出";
 "qll_prefs_extend_the_selection_to_the" = "把選取範圍延伸到更舊的訊息";

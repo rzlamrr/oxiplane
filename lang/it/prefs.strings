@@ -257,7 +257,6 @@
 "qll_prefs_everyone" = "Tutti";
 "qll_prefs_exception_reset" = "Eccezione reimpostata…";
 "qll_prefs_exception_reset_2" = "Eccezione reimpostata";
-"qll_prefs_exceptions_2" = "{label} · {label_2} eccezioni";
 "qll_prefs_exceptions_unavailable_reopen_the_dialog" = "Eccezioni non disponibili — riapri la finestra per riprovare.";
 "qll_prefs_export" = "Esporta";
 "qll_prefs_extend_the_selection_to_the" = "Estendi la selezione al messaggio precedente";

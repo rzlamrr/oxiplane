@@ -19,7 +19,6 @@
 "qll_chat_ai_tools_unavailable_here" = "Strumenti IA non disponibili qui";
 "qll_chat_album" = "Album";
 "qll_chat_all" = "Tutti {total}";
-"qll_chat_all_chats" = "✓ Tutte le chat";
 "qll_chat_also_delete_for" = "Elimina anche per {first_name}";
 "qll_chat_and_are_typing" = "{first} e {second} stanno scrivendo";
 "qll_chat_archive" = "Archivia";

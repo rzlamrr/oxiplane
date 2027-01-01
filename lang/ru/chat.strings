@@ -19,7 +19,6 @@
 "qll_chat_ai_tools_unavailable_here" = "Инструменты ИИ здесь недоступны";
 "qll_chat_album" = "Альбом";
 "qll_chat_all" = "Все {total}";
-"qll_chat_all_chats" = "✓ Все чаты";
 "qll_chat_also_delete_for" = "Также удалить для {first_name}";
 "qll_chat_and_are_typing" = "{first} и {second} печатают";
 "qll_chat_archive" = "Архив";
