@@ -95,7 +95,7 @@ impl OxiApp {
         let tab_list = SearchTab::strip(self.has_downloads());
         let tab_count = tab_list.len();
         let rtl = LayoutDirection::global(cx).is_rtl();
-        let tab_size = self.control_size().smaller();
+        let tab_size = self.control_size();
         let reveal_key = (
             active,
             tab_count,

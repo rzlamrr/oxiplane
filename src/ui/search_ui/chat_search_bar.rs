@@ -3,10 +3,11 @@
 use super::*;
 use crate::ui::chrome::bars::BarLine;
 use crate::ui::recording_leave::MoveTo;
-use crate::ui::scroll_bar::ScrollBarred as _;
 use crate::ui::status_note::StatusNote;
 use crate::ui::wide_button::WideButton as _;
 use oxi::lang::{keys, tr, tr_with};
+
+mod from_picker;
 
 /// The close button's slot: the 8 px gap and the kit's Small icon button.
 const CLOSE_SLOT: f32 = 8. + 24.;
@@ -747,84 +748,10 @@ impl OxiApp {
             })
     }
 
-    /// Slice (communities-search-filter): community filter chips at the top of
-    /// the typed-search panel — "All chats" (null filter) plus one chip per
-    /// accessible community from `SessionState.groups.communities` (fed by
-    /// `updateCommunity`; TDLib 1.8.67 has no list-communities method, and
-    /// `searchMessagesChatTypeFilterCommunity` requires a `community_id`,
-    /// schema line 6344). Omitted when there is nothing to filter by.
-    /// Same kit-Button chip pattern as the event-log filters.
-    pub(in crate::ui) fn search_community_filter_chips(
-        &self,
-        cx: &mut Context<Self>,
-    ) -> Option<AnyElement> {
-        let session = self.session()?;
-        let selected = session.search.search.community_filter;
-        let mut communities: Vec<(i64, String)> = session
-            .groups
-            .communities
-            .iter()
-            .filter(|(_, community)| community.have_access)
-            .map(|(id, community)| (*id, community.name.clone()))
-            .collect();
-        if communities.is_empty() {
-            return None;
-        }
-        communities.sort_by_key(|a| a.1.to_lowercase());
-        let mut chips = div()
-            .id("search-community-filter")
-            .flex()
-            .flex_wrap()
-            .items_center()
-            .w_full()
-            .gap_1();
-        let all_label = if selected.is_none() {
-            tr(keys::Q_CHAT_ALL_CHATS)
-        } else {
-            tr(keys::SEARCH_FILTER_ALL)
-        };
-        let size = self.control_size();
-        chips = chips.child(
-            Button::new("search-community-filter-all")
-                .label(all_label)
-                .accessibility_label(tr(keys::SEARCH_FILTER_ALL))
-                .toggled(selected.is_none())
-                .ghost()
-                .with_size(size)
-                .on_click(cx.listener(|this, _, window, cx| {
-                    if this.sidebar_overlay_blocked(window, cx) {
-                        return;
-                    }
-                    this.set_search_community_filter(None, cx);
-                })),
-        );
-        for (id, name) in communities {
-            let label = if selected == Some(id) {
-                format!("✓ {name}")
-            } else {
-                name.clone()
-            };
-            chips = chips.child(
-                Button::new(("search-community-filter", id as u64))
-                    .label(label)
-                    .accessibility_label(name)
-                    .toggled(selected == Some(id))
-                    .ghost()
-                    .with_size(size)
-                    .on_click(cx.listener(move |this, _, window, cx| {
-                        if this.sidebar_overlay_blocked(window, cx) {
-                            return;
-                        }
-                        this.set_search_community_filter(Some(id), cx);
-                    })),
-            );
-        }
-        Some(chips.into_any_element())
-    }
-
     /// The strip of tabs under the field and, once there is a query, the
     /// narrowing of the tab: chat type (tdesktop `lng_search_filter_*`),
-    /// archive and date window.
+    /// archive, community and date window. One size of text and button for
+    /// all of them.
     pub(in crate::ui) fn search_filter_bar(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let session = self.session()?;
         let filters = session.search.search.filters;
@@ -849,8 +776,8 @@ impl OxiApp {
             scopes.push(
                 Button::new("search-scope-this-chat")
                     .label(tr(keys::SEARCH_TAB_THIS_CHAT))
-                    .ghost()
-                    .xsmall()
+                    .outline()
+                    .with_size(self.control_size())
                     .rounded(crate::ui::chrome::bars::action_rounding(&self.shape()))
                     .on_click(cx.listener(move |this, _, window, cx| {
                         if this.sidebar_overlay_blocked(window, cx) {
@@ -878,8 +805,9 @@ impl OxiApp {
                             .gap_1()
                             .children(scopes)
                             .when(narrowing, |row| {
-                                row.child(Self::search_type_menu(filters, tab, cx))
-                                    .child(Self::search_date_menu(filters, cx))
+                                row.child(self.search_type_menu(filters, tab, cx))
+                                    .children(self.search_community_menu(cx))
+                                    .child(self.search_date_menu(filters, cx))
                             }),
                     )
                 })
@@ -889,98 +817,6 @@ impl OxiApp {
 }
 
 impl OxiApp {
-    /// The members list that replaces the hits while a "From:" is chosen.
-    pub(super) fn chat_search_picker(
-        &self,
-        picker: &FromPicker,
-        cx: &mut Context<Self>,
-    ) -> impl IntoElement {
-        let session = self.session();
-        let mut list = div()
-            .id("chat-search-from-list")
-            .flex()
-            .flex_col()
-            .gap_0p5();
-        let rows: Vec<(MessageSender, String)> = picker
-            .members()
-            .iter()
-            .map(|m| {
-                (
-                    *m,
-                    session.map_or_else(|| "member".into(), |s| s.sender_label(*m)),
-                )
-            })
-            .collect();
-        if rows.is_empty() {
-            let text = if picker.loading() {
-                tr(keys::Q_CHAT_LOADING_MEMBERS)
-            } else {
-                tr(keys::Q_CHAT_NO_MEMBERS_FOUND)
-            };
-            list = list.child(
-                div()
-                    .text_xs()
-                    .text_color(cx.theme().muted_foreground)
-                    .child(text),
-            );
-        }
-        for (sender, name) in rows {
-            let photo = match sender {
-                MessageSender::User { user_id } => self.chat_photo_for_row(ChatId(user_id)),
-                MessageSender::Chat { chat_id } => self.chat_photo_for_row(ChatId(chat_id)),
-            };
-            let key = match sender {
-                MessageSender::User { user_id } => user_id as u64,
-                MessageSender::Chat { chat_id } => chat_id as u64 ^ (1 << 62),
-            };
-            list = list.child(
-                div()
-                    .id(("chat-search-from", key))
-                    .flex()
-                    .items_center()
-                    .gap_2()
-                    .px_2()
-                    .py_1()
-                    .rounded_md()
-                    .role(gpui_kit::Role::Button)
-                    .aria_label(tr_with(
-                        keys::Q_CHAT_SEARCH_MESSAGES_FROM,
-                        &[("name", &name.to_string())],
-                    ))
-                    .tab_index(0)
-                    .cursor_pointer()
-                    .pressable(cx.theme())
-                    .on_click(cx.listener(move |this, _, window, cx| {
-                        this.chat_search_pick_sender(Some(sender), window, cx);
-                    }))
-                    .child(crate::ui::chat_row::chat_avatar(
-                        &name,
-                        photo.as_deref(),
-                        28.,
-                    ))
-                    .child(
-                        div()
-                            .flex_1()
-                            .min_w_0()
-                            .truncate()
-                            .text_sm()
-                            .child(crate::ui::bidi_line::name_line(name)),
-                    ),
-            );
-        }
-        div()
-            .flex()
-            .flex_col()
-            .gap_1()
-            .child(
-                div()
-                    .text_xs()
-                    .font_semibold()
-                    .child(tr(keys::Q_CHAT_SEARCH_MESSAGES_FROM_2)),
-            )
-            .child(list.max_h(px(240.)).overflow_y_scroll().with_scrollbar())
-    }
-
     /// Small quiet toggle used by the search filter rows.
     fn filter_chip(
         &self,
