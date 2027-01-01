@@ -200,6 +200,8 @@ pub(crate) mod startup_failure;
 mod stickers_manager;
 mod storage_holds;
 mod stories_state;
+mod stray_keys;
+mod stray_keys_tests;
 mod synthetic;
 mod text_reveal;
 pub(crate) mod tooltip_timing;

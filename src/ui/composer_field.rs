@@ -288,8 +288,12 @@ impl OxiApp {
             doc_content(&ComposerDoc::from_markup(markup))
         };
         self.composer_ui.echo.drop_revert();
-        self.composer
-            .update(cx, |input, cx| input.set_value(content, window, cx));
+        self.composer.update(cx, |input, cx| {
+            input.set_value(content, window, cx);
+            // Typing goes on after a draft, as in Telegram Desktop.
+            let end = input.value().len();
+            input.set_selections(vec![(end..end, false)], cx);
+        });
     }
 
     /// Replace a byte range of the field with plain text, keeping the

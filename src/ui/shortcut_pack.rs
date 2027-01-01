@@ -453,9 +453,8 @@ impl OxiApp {
     /// Keys while the history rows have focus (a row press, a drag or
     /// Ctrl+Space put it there; `HistoryInner::keyPressEvent`): Space
     /// toggles the focused message while selecting, Enter/Space on a focused
-    /// day separator opens the jump-to-date calendar, and typing goes to
-    /// the composer (`tryProcessKeyInput`), so a selection never swallows
-    /// what the user types.
+    /// day separator opens the jump-to-date calendar. Typing goes on to the
+    /// composer (`stray_keys`), so a selection never swallows it.
     pub(in crate::ui) fn history_key_down(
         &mut self,
         event: &KeyDownEvent,
@@ -494,17 +493,6 @@ impl OxiApp {
             if handled {
                 cx.stop_propagation();
             }
-            return;
-        }
-        if let Some(text) = keystroke.key_char.clone()
-            && !text.is_empty()
-            && !text.chars().any(char::is_control)
-        {
-            self.composer.update(cx, |input, cx| {
-                input.focus(window, cx);
-                input.insert(text, window, cx);
-            });
-            cx.stop_propagation();
         }
     }
 

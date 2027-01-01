@@ -142,6 +142,7 @@ impl OxiApp {
         }
 
         super::window_keys::intercept_window_keys(cx);
+        super::stray_keys::observe_stray_keys(cx);
         // GPUI matches keybindings before `on_key_down`. While a shortcut
         // row is capturing, consume the key here so Escape cannot dismiss
         // Appearance and quit/close/other chords cannot fire underneath.
