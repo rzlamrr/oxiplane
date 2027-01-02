@@ -383,7 +383,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 Used by:
 - [moxcms 0.8.2](https://github.com/awxkee/moxcms.git)
-- [pxfm 0.2.4](https://github.com/awxkee/pxfm)
+- [pxfm 0.2.5](https://github.com/awxkee/pxfm)
 
 ````text
                                  Apache License
@@ -2075,7 +2075,7 @@ pub(crate) static GB18030_2022_OVERRIDE_BYTES: [[u8; 2]; 18] = [
 ### BSD 3-Clause "New" or "Revised" License
 
 Used by:
-- [rusty-opus 1.2.2](https://github.com/Remade-With-Rust/rusty-opus)
+- [rusty-opus 1.2.4](https://github.com/Remade-With-Rust/rusty-opus)
 
 ````text
 BSD 3-Clause License
@@ -5310,7 +5310,7 @@ DEALINGS IN THE SOFTWARE.
 
 Used by:
 - [bitflags 1.3.2](https://github.com/bitflags/bitflags)
-- [bitflags 2.13.2](https://github.com/bitflags/bitflags)
+- [bitflags 2.13.3](https://github.com/bitflags/bitflags)
 - [glob 0.3.4](https://github.com/rust-lang/glob)
 - [log 0.4.35](https://github.com/rust-lang/log)
 - [num-bigint-dig 0.9.1](https://github.com/dignifiedquire/num-bigint)
@@ -5457,7 +5457,7 @@ IN THE SOFTWARE.
 ### MIT License
 
 Used by:
-- [flate2 1.1.11](https://github.com/rust-lang/flate2-rs)
+- [flate2 1.2.0](https://github.com/rust-lang/flate2-rs)
 
 ````text
 Copyright (c) 2014-2026 Alex Crichton
@@ -9972,7 +9972,7 @@ SOFTWARE.
 ### MIT License
 
 Used by:
-- [ureq-proto 0.7.2](https://github.com/algesten/ureq-proto)
+- [ureq-proto 0.7.3](https://github.com/algesten/ureq-proto)
 
 ````text
 Copyright 2022 Martin Algesten
@@ -10630,7 +10630,7 @@ DEALINGS IN THE SOFTWARE.
 ### MIT License
 
 Used by:
-- [ureq 3.6.0](https://github.com/algesten/ureq)
+- [ureq 3.6.1](https://github.com/algesten/ureq)
 
 ````text
 MIT License
@@ -11899,7 +11899,7 @@ Used by:
 - [async-process 2.6.0](https://github.com/smol-rs/async-process)
 - [async-signal 0.2.15](https://github.com/smol-rs/async-signal)
 - [async-task 4.8.0](https://github.com/smol-rs/async-task)
-- [async-trait 0.1.92](https://github.com/dtolnay/async-trait)
+- [async-trait 0.1.95](https://github.com/dtolnay/async-trait)
 - [atomic-waker 1.1.2](https://github.com/smol-rs/atomic-waker)
 - [concurrent-queue 2.5.0](https://github.com/smol-rs/concurrent-queue)
 - [displaydoc 0.2.7](https://github.com/yaahc/displaydoc)
@@ -11940,7 +11940,7 @@ Used by:
 - [piper 0.2.5](https://github.com/smol-rs/piper)
 - [polling 3.12.0](https://github.com/smol-rs/polling)
 - [proc-macro-crate 3.5.0](https://github.com/bkchr/proc-macro-crate)
-- [proc-macro2 1.0.107](https://github.com/dtolnay/proc-macro2)
+- [proc-macro2 1.0.113](https://github.com/dtolnay/proc-macro2)
 - [quote 1.0.47](https://github.com/dtolnay/quote)
 - [ref-cast-impl 1.0.27](https://github.com/dtolnay/ref-cast)
 - [ref-cast 1.0.27](https://github.com/dtolnay/ref-cast)
@@ -11959,11 +11959,11 @@ Used by:
 - [smol 2.0.2](https://github.com/smol-rs/smol)
 - [smol_str 0.3.7](https://github.com/rust-lang/rust-analyzer/tree/master/lib/smol_str)
 - [syn 2.0.119](https://github.com/dtolnay/syn)
-- [syn 3.0.10](https://github.com/dtolnay/syn)
+- [syn 3.0.12](https://github.com/dtolnay/syn)
 - [thiserror-impl 1.0.69](https://github.com/dtolnay/thiserror)
-- [thiserror-impl 2.0.24](https://github.com/dtolnay/thiserror)
+- [thiserror-impl 2.0.27](https://github.com/dtolnay/thiserror)
 - [thiserror 1.0.69](https://github.com/dtolnay/thiserror)
-- [thiserror 2.0.24](https://github.com/dtolnay/thiserror)
+- [thiserror 2.0.27](https://github.com/dtolnay/thiserror)
 - [typed-path 0.13.0](https://github.com/chipsenkbeil/typed-path)
 - [unicode-ident 1.0.27](https://github.com/dtolnay/unicode-ident)
 - [utf-8 0.7.6](https://github.com/SimonSapin/rust-utf8)
@@ -12469,13 +12469,13 @@ SOFTWARE.
 ### MIT License
 
 Used by:
-- [data-encoding 2.11.1](https://github.com/ia0/data-encoding)
+- [data-encoding 2.12.0](https://github.com/ia0/data-encoding)
 
 ````text
 The MIT License (MIT)
 
-Copyright (c) 2015-2020 Julien Cretin
-Copyright (c) 2017-2020 Google Inc.
+Copyright (c) 2015 Julien Cretin
+Copyright (c) 2017 Google Inc.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
